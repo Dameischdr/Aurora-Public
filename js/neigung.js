@@ -1,0 +1,40 @@
+// Lenken durch Kippen des Geräts. Aus den Lagewinkeln wird die Richtung „oben“ berechnet und auf den Bildschirm gedreht, damit es im Hoch- und Querformat gleich funktioniert.
+const G = Math.PI / 180, klemm = (v, a, b) => Math.min(b, Math.max(a, v)), warte = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+const kurve = (g, tot, voll) => { const b = klemm((Math.abs(g) - tot) / (voll - tot), 0, 1); return Math.sign(g) * b ** 1.35; };
+export function baueNeigung({ wechsel }) { // wechsel(an, grund): Lenkung schaltet um
+  const finger = matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0, Lage = window.DeviceOrientationEvent, Bewegung = window.DeviceMotionEvent;
+  let recht = null, stand = '', roh = null, neu = true, r0 = 0, p0 = 0, rs = 0, ps = 0, dreh = '', rahmen = null, uhr = 0, hoert = false;
+  const bereit = (async () => { try { recht = await window.claude?.use?.('permissions') || null; stand = recht ? await recht.state('motion') : ''; } catch { recht = null; } })();
+  const winkel = () => screen.orientation?.angle ?? window.orientation ?? 0;
+  const hoere = e => { if (e.beta === null || e.gamma === null) return; const b = e.beta * G, g = e.gamma * G; roh = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)]; if (!N.an && !N.finger) { N.an = true; neu = true; clearTimeout(uhr); wechsel(true); } };
+  function messe(d) { const c = Math.cos(d * G), s = Math.sin(d * G), x = roh[0] * c - roh[1] * s, y = roh[0] * s + roh[1] * c; return [Math.asin(klemm(-x, -1, 1)) / G, Math.atan2(roh[2], y) / G, y]; }
+  // Welche Gerätekante oben ist, sagt die Schwerkraft. iPads melden die Bildschirmdrehung im Querformat teils falsch, darum zählt die Meldung nur, wenn das Gerät fast flach liegt.
+  function richte() {
+    const flach = Math.hypot(roh[0], roh[1]) < .45, quer = innerWidth > innerHeight, w = (winkel() + 360) % 360; let wahl = [0, 90, 180, 270]; if (flach) { wahl = quer ? [90, 270] : [0, 180]; if (rahmen === null && Math.hypot(roh[0], roh[1]) < .12 && wahl.includes(w)) { rahmen = w; return; } }
+    const best = wahl.reduce((a, b) => messe(b)[2] > messe(a)[2] ? b : a); if (rahmen === null || !flach && messe(best)[2] > messe(rahmen)[2] + .3) rahmen = best;
+  }
+  const N = {
+    an: false, finger: false, x: 0, y: 0, touch: finger, bereit,
+    get geht() { return finger && !!Lage && stand !== 'unavailable' && stand !== 'denied'; },
+    // Muss direkt aus einem Fingertipp kommen: Safari fragt sonst nicht nach der Erlaubnis
+    async bitte() {
+      if (N.finger || N.an || !N.geht) return N.an;
+      try {
+        if (recht && stand !== 'granted') { await warte(recht.request(['motion']), 60000); stand = await recht.state('motion'); if (!N.geht) { wechsel(false, 'nein'); return false; } } // nach dem Erlauben lädt Claude die Seite neu
+        const frage = Lage.requestPermission ? Lage : Bewegung?.requestPermission ? Bewegung : null; if (frage && await warte(frage.requestPermission(), 60000) !== 'granted') { wechsel(false, 'nein'); return false; }
+      } catch { if (recht) { wechsel(false, 'stumm'); return false; } } // ohne Auskunft über das Recht: trotzdem zuhören, dann fragt Claude selbst nach
+      if (!hoert) { hoert = true; addEventListener('deviceorientation', hoere); } clearTimeout(uhr); uhr = setTimeout(() => { if (!N.an) { removeEventListener('deviceorientation', hoere); hoert = false; wechsel(false, 'stumm'); } }, 1800); return true;
+    },
+    mitFingern(ja) { N.finger = ja; if (ja && N.an) { N.an = false; N.x = N.y = 0; removeEventListener('deviceorientation', hoere); hoert = false; wechsel(false); } },
+    mitte() { neu = true; },
+    lies(dt, schwelle = 0) { // liefert die Lenkung von -1 bis 1; schwelle: so viel Ausschlag wird noch ignoriert
+      if (!roh) return N; const w = winkel() + (innerWidth > innerHeight ? 'q' : 'h'); if (w !== dreh) { dreh = w; neu = true; }
+      if (rahmen !== null && Math.hypot(roh[0], roh[1]) > .45 && messe(rahmen)[2] < -.1) neu = true; if (neu) richte(); const m = messe(rahmen); // während des Kippens bleibt der Rahmen fest
+      const [r, p] = m; if (neu) { neu = false; r0 = klemm(r, -20, 20); p0 = p; rs = ps = 0; }
+      const k = 1 - Math.exp(-dt * 14); rs += (r - r0 - rs) * k; let dp = p - p0; if (dp > 180) dp -= 360; if (dp < -180) dp += 360; ps += (dp - ps) * k;
+      let x = kurve(rs, 3.5, 24), y = kurve(-ps, 5, 21); if (!x && !y) { r0 += (r - r0) * dt * .05; p0 += dp * dt * .10; } // die Haltung wandert beim Spielen langsam mit
+      N.x = Math.abs(x) < schwelle ? 0 : x; N.y = Math.abs(y) < schwelle ? 0 : y; N.zeigX = klemm(rs / 24, -1, 1); N.zeigY = klemm(ps / 21, -1, 1); return N;
+    }
+  };
+  return N;
+}

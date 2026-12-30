@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aurora Sonnensystemflug</title>
+<link rel="artifact-thumbnail" href="vorschau.jpg">
+<meta name="claude:search" content="Aurora ist ein realistischer 3D-Flug durch das Sonnensystem für das iPad. Start in Cape Canaveral, freier Flug oder Raumsprung zu Sonne, Planeten, Pluto, Asteroiden, Komet und den Monden Io, Europa und Titan. Landungen, Rover, Erkundungsdrohne und Weltraumspaziergang. Eine Geschichte in sechs Kapiteln mit zwanzig Missionen und sprechendem Piloten. Dazu ein erfundenes Sternsystem mit mehreren Sonnen, Würfelplanet, Schwarzem Loch, Rebellen und Kampfstation. Gesprochene Erklärungen auf Deutsch für Kinder ab sechs Jahren. Auch: Planetarium, Weltraum-Simulator, Lernspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05070a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aurora">
+<link rel="manifest" href="app/aurora.webmanifest">
+<link rel="apple-touch-icon" href="app/symbol-180.png">
+<script>
+// Als App (iPad-App oder vom Home-Bildschirm gestartet) füllt das Spiel den ganzen Bildschirm. css/stil.css hält dann Abstand zu Kamera-Aussparung und runden Ecken.
+(function () { var d = document.documentElement; try { if (!(d.classList.contains('app') || navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)) return; } catch (e) { return; } d.classList.add('app'); document.querySelector('meta[name=viewport]').content += ',viewport-fit=cover'; })();
+</script>
+<link rel="stylesheet" href="css/schrift.css">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body class="laedt">
+<canvas id="bild" aria-label="Blick ins Weltall"></canvas>
+<div id="flaeche"></div>
+<div id="marken"></div>
+<p id="tonhinweis" hidden>Ton ist angehalten. Tippe einmal aufs Bild.</p>
+<p id="kipphinweis" role="status" hidden></p>
+<div id="ich" hidden><b>Hier bist du</b></div>
+<div id="kartenfuss"><div id="massstab" aria-hidden="true"><i></i><span></span></div><p id="strecke"></p><button id="innen">Innere Planeten</button></div>
+<div id="konsole"><button aria-label="Strom einschalten"></button><button aria-label="Luke schließen"></button><button aria-label="Treibstoffpumpen gedrückt halten"></button><button aria-label="Haltearme lösen"></button></div>
+<button id="direkt">Direkt ins All</button>
+<button id="ueberspringen">Zum Countdown</button>
+<div id="treffer" aria-hidden="true"></div>
+<div id="ziele" aria-hidden="true"></div>
+<div id="visier" hidden></div>
+<div id="hier" hidden></div>
+<div id="ziel" hidden><b></b></div>
+<div id="pfeil" hidden><svg viewBox="0 0 40 40"><path d="M20 6 33 30 20 24 7 30Z"/></svg></div>
+
+<section id="titel">
+  <h1>Aurora</h1>
+  <p>Flug durch das Sonnensystem</p>
+  <div id="wahl"><button id="los" disabled>Starten</button><button id="direktlos">Direkt ins All</button><button id="weiter" hidden></button></div>
+  <p id="kippinfo"></p>
+  <div id="balken" role="progressbar" aria-label="Lädt"><i></i></div>
+  <p id="offline" role="status" hidden></p>
+</section>
+<div id="zahl" aria-hidden="true"></div>
+
+<nav id="leiste" aria-label="Ziele"></nav>
+<section id="tafel" hidden><h2 id="name"></h2><dl id="werte"></dl></section>
+
+<div id="stick" aria-label="Lenken: hoch, runter, links, rechts"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5l8 12H4Z"/></svg><svg class="u" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5l8 12H4Z"/></svg><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5l8 12H4Z"/></svg><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5l8 12H4Z"/></svg><i></i><kbd class="to" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 13V3M4 7l4-4 4 4"/></svg></kbd><kbd class="tu" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v10M4 9l4 4 4-4"/></svg></kbd><kbd class="tl" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M13 8H3M7 4 3 8l4 4"/></svg></kbd><kbd class="tr" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></svg></kbd></div>
+<div id="steuer"><button id="bremse"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 14l12 11 12-11M12 26l12 11 12-11"/></svg><span>Bremse</span></button><button id="mitte" aria-label="Jetzige Haltung als Mitte übernehmen"><i></i><span>Mitte</span></button></div>
+<div id="schub" role="slider" aria-label="Schub" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div><u></u><s></s><i></i><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 34l12-11 12 11M12 22l12-11 12 11"/></svg></div><span>Schub</span><kbd class="tv" aria-hidden="true">Leer</kbd><kbd class="tw" aria-hidden="true">W</kbd><kbd class="ts" aria-hidden="true">S</kbd></div>
+<button id="sprung"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M24 4v9M24 35v9M4 24h9M35 24h9M9.9 9.9l5 5M33.1 33.1l5 5M9.9 38.1l5-5M33.1 14.9l5-5"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg><span>Raumsprung</span><b id="sprungziel"></b></button>
+<button id="rueck">Blick zur Erde</button>
+<div id="schichten" aria-hidden="true"><b>Thermosphäre</b><b>Mesosphäre</b><b>Stratosphäre</b><b>Troposphäre</b><i id="marke"></i></div>
+<button id="landen" hidden>Landen</button>
+<button id="kanone"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M24 5v11M24 32v11M5 24h11M32 24h11"/><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2.8"/><circle cx="24" cy="24" r="2.6" fill="currentColor"/></svg><span>Kanone</span></button>
+<button id="rakete"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" d="M24 5c5 5 6 11 6 17v11H18V22c0-6 1-12 6-17ZM18 25l-7 8v5l7-4M30 25l7 8v5l-7-4M24 38v6"/></svg><span>Rakete</span><b id="rakz">4</b></button>
+<button id="drohne"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" d="M24 9l5 15v9H19v-9ZM19 27H11M29 27h8"/><circle cx="9" cy="29" r="5" fill="none" stroke="currentColor" stroke-width="2.8"/><circle cx="39" cy="29" r="5" fill="none" stroke="currentColor" stroke-width="2.8"/></svg><span>Drohnen</span><b id="drohz">1</b></button>
+<div id="rollen" role="group" aria-label="Aufgabe der Drohnen" hidden><button data-r="angriff" aria-pressed="true">Angriff</button><button data-r="schutz" aria-pressed="false">Schutz</button><button data-r="sammeln" aria-pressed="false">Sammeln</button></div>
+<button id="sonde" hidden>Drohne</button>
+<button id="naeher" hidden>Näher ran</button>
+<button id="gang" hidden>Aussteigen</button>
+<button id="rover" hidden>Rover</button>
+<button id="tun" hidden>Untersuchen</button>
+<button id="hupf" hidden>Hüpfen</button>
+<div id="sucher" aria-hidden="true"></div>
+<div id="helm" aria-hidden="true"></div>
+<div id="funkbild" hidden><div></div><b id="funkname"></b></div>
+<div id="hud" hidden><span>Schutzschild <b id="schildz">100</b></span><div><i id="schildb"></i></div></div>
+<button id="abbruch">Abbrechen</button>
+<button id="notruf" hidden>Hilfe leisten</button>
+<div id="knoepfe">
+  <button id="logknopf" aria-label="Missionen und Logbuch"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" d="M24 6l15 5v12c0 9-6 15-15 19C15 38 9 32 9 23V11Z"/><path fill="currentColor" d="M24 14.5l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1-4.5-4.2 6.1-.8Z"/></svg></button>
+  <button id="karteknopf" aria-label="Übersicht des Sonnensystems" aria-pressed="false"></button>
+  <button id="rueckknopf" aria-label="Zurückschauen" aria-pressed="false"></button>
+  <button id="ansicht" aria-label="Ansicht wechseln"></button>
+  <button id="mehr" aria-label="Erzählen oder wiederholen"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" d="M11 9h26a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H24l-9 8v-8h-4a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z"/><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M15 17.500h18M15 25h11"/></svg></button>
+  <button id="raetsel" aria-label="Quizfrage"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" d="M16.5 18c0-10 15-10 15 0 0 6.5-7.5 6-7.5 12.5"/><circle cx="24" cy="37.5" r="2.5" fill="currentColor"/></svg></button>
+  <button id="laut" aria-label="Ton aus oder an"></button>
+  <button id="eltern" aria-label="Hinweise und Quellen"><svg viewBox="0 0 48 48"><circle cx="24" cy="13.5" r="2.5" fill="currentColor"/><path d="M24 21v15" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></button>
+</div>
+
+<dialog id="logbuch" aria-label="Logbuch">
+  <div id="reiter" tabindex="-1"><button data-s="missionen">Missionen</button><button data-s="werkstatt">Werkstatt</button><button data-s="funde">Funde</button><button data-s="fremde">Fremde</button><button data-s="rang">Logbuch</button><button id="lzu" aria-label="Schließen"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m14 14 20 20m0-20-20 20"/></svg></button></div>
+  <div id="seite"></div>
+</dialog>
+<dialog id="bericht" aria-labelledby="btitel"><h2 id="btitel"></h2><div id="binhalt"></div><div id="bknoepfe"></div></dialog>
+
+<dialog id="kapitel" aria-labelledby="kname"><img id="kbild" alt=""><p id="knr"></p><h2 id="kname"></h2><p id="ktext"></p><div id="kzeile"><div id="kpilot"></div><p><b id="kwer"></b><span id="ksagt"></span></p></div><button id="kweiter" class="haupt" data-taste="1">Weiter</button></dialog>
+
+<dialog id="info">
+  <h2>Hinweise</h2>
+  <p>Oben ein Ziel antippen und den Schubhebel rechts hochschieben: Das Schiff dreht sich von allein zum Ziel und fliegt hin. Dauert die Reise bei vollem Schub länger als zwei Minuten, erscheint der Knopf für den Raumsprung. Wer links lenkt, übernimmt die Steuerung. Ganz oben am Hebel zündet der Nachbrenner.</p>
+  <p>Am iPad und am Handy lenkt das Kippen: wie ein Lenkrad nach links und rechts, nach vorn geht es runter, zu dir geht es hoch. Rechts liegt das Gas, links die Bremse. Wer das Gas loslässt, behält das Tempo, ganz oben zündet der Nachbrenner, solange der Daumen drückt. Bei der Landung bremst die Bremse. Fühlt sich die Mitte falsch an, das Gerät bequem halten und auf Mitte tippen. Damit das Bild beim Kippen nicht umspringt, hilft die Ausrichtungssperre im Kontrollzentrum.</p>
+  <button id="kippwahl" hidden>Mit den Pfeilen lenken</button>
+  <p>Ohne Kippen lenken links die vier Pfeile oder der Knopf in der Mitte. Ziehen im Bild dreht den Blick rundum, der gebogene Pfeil schaut nach hinten. Zwei Finger zoomen, beim Fliegen in der Außenansicht genauso wie in der Übersicht. Dabei ändert sich immer das ganze Bild: Schiff und Planeten werden gemeinsam kleiner oder größer. An der Maus geht es mit dem Rad. Die Sprechblase erzählt weiter oder wiederholt den letzten Satz.</p>
+  <p>Die Taste mit den Umlaufbahnen zeigt das ganze Sonnensystem und den Standort des Schiffs. Alle Abstände haben dort denselben Maßstab, unter jedem Namen steht die Flugzeit bei vollem Schub. Die Planeten sind in so einer großen Karte nur Punkte. Der Knopf Innere Planeten holt die Umgebung der Sonne heran, mit zwei Fingern zoomst du bis zu einem einzelnen Planeten und verschiebst die Karte, ein Finger dreht sie, ein Tipp wählt ein Ziel.</p>
+  <p class="nurclaude">Der Fortschritt sichert sich von selbst, solange du in Claude angemeldet bist: Missionen, Sterne, Ausbauten, Funde, Pilot und der letzte Ort. Er ist privat an deinem Konto gespeichert. Löschen geht im Logbuch.</p>
+  <p class="nurapp">Der Fortschritt sichert sich von selbst auf diesem Gerät: Missionen, Sterne, Ausbauten, Funde, Pilot und der letzte Ort. Die App braucht kein Internet. Löschen geht im Logbuch.</p>
+  <p>Das Abzeichen rechts öffnet Missionen, Werkstatt und Logbuch. Zum Ausprobieren gibt es dort ganz oben den Testmodus: Mit ihm sind alle Missionen sofort wählbar, ohne Reihenfolge. Kanone und Raketen erscheinen nur, wenn es etwas zu treffen gibt: Angreifer in Missionen und lose Felsbrocken unterwegs. Kanone gedrückt halten, Raketen antippen. Das Schiff dreht sich grob zum nächsten Ziel, genau zielen musst du selbst: Leuchtet der Rahmen grün, triffst du. Klappt es länger nicht, hilft das Schiff mehr mit. Die Angreifer gehören zu drei erfundenen Völkern: Zirr, Borruk und Quarin. Mit jeder Mission werden sie stärker, Ausbauten aus der Werkstatt helfen dagegen. Aus getroffenen Schiffen steigt die Besatzung immer rechtzeitig in Fluchtkapseln aus. Auch dein Schiff geht nie kaputt: Ist der Schutzschild leer, zieht es sich zurück.</p>
+  <p>Die Missionen erzählen eine Geschichte in sechs Kapiteln. Der gewählte Pilot spricht unterwegs mit. Im Logbuch lässt sich jedes begonnene Kapitel noch einmal anhören.</p>
+  <p>Ganz rechts in der Leiste führt ein Raumsprung ins Triga-System. Es ist frei erfunden: die Sonnen Alba und Fero, Liora als Heimat der Rebellen, der Würfelplanet Quadra, der Ringplanet Orun, die Schmiedewelt Karn, das Schwarze Loch Nox und die Kampfstation Sternfessel mit einem gefangenen Stern. Dort wehrt sich der Freibund gegen das Eiserne Imperium. Davon erzählen vier Missionen in einem Sonderkapitel, das von Anfang an offen ist. Zurück geht es an derselben Stelle über den Knopf Sonnensystem.</p>
+  <p>Mit Aussteigen beginnt an jedem Himmelskörper außer der Sonne ein Weltraumspaziergang. Die Pfeile lassen den Piloten nach oben, unten, links und rechts schweben, der Schubhebel nach vorn. In Reparatur-Missionen schaut er immer zum nächsten Ziel, am Ziel bremst er von selbst. Zum Schrauben, Ziehen und Einsetzen den hellen Knopf gedrückt halten. Die Luft wird knapp, geht aber nie ganz aus.</p>
+  <p>Die Begleitdrohnen starten in Missionen mit der Taste Drohnen. Sie greifen an, schützen das Schiff oder sammeln Kapseln ein, danach laden sie an Bord wieder auf. An jedem Himmelskörper gibt es außerdem eine Erkundungsdrohne mit drei Punkten zum Entdecken.</p>
+  <p>Nach der Landung lässt sich ein Rover aussetzen, außer auf der Erde. Pfeil nach oben fährt vorwärts, die hellen Lichtsäulen zeigen Funde. Der Rover bleibt dort und wartet auf den nächsten Besuch. Was er findet, ist echten Entdeckungen nachempfunden.</p>
+  <p>Landen geht auf Erde, Merkur, Venus, Mond, Mars, Io, Europa, Titan, Pluto, dem Asteroiden und dem Kometen. Die Landschaften sind nachempfunden, keine echten Aufnahmen.</p>
+  <p>Ein Tipp auf den Planeten erzählt weiter. Die Fragezeichen-Taste stellt eine Quizfrage, die Antwort ist ein Ziel in der Leiste.</p>
+  <p>Die Messwerte sind echt und gerundet. Die Abstände zur Sonne stimmen im Verhältnis zueinander: Bis zum Neptun ist es dreißigmal so weit wie bis zur Erde. Auch die Größen der Planeten und Monde stimmen untereinander: Neben den Jupiter passen elf Erden in einer Reihe. Im Verhältnis zu den Abständen sind sie alle vergrößert, sonst wären sie unterwegs nur Lichtpunkte. Auch die Monde kreisen deshalb etwas weiter draußen. Nur die Sonne ist hier kleiner als in Wirklichkeit: Neben sie passen hundertneun Erden in einer Reihe. Mit Näher ran fliegt das Schiff dicht über den Himmelskörper hinweg. Der Raumanzug ist dem echten Anzug nachgebaut, mit dem Menschen an der Raumstation arbeiten. Raumschiff, Raumsprung, Drohnen, Piloten, fremde Völker, das Triga-System und die Missionen sind erfunden.</p>
+  <p>Kein Ton? Am iPad das Kontrollzentrum öffnen, den Stummmodus ausschalten und die Lautstärke hochstellen. Ein laufendes Sprachgespräch oder ein Anruf kann den Ton blockieren.</p>
+  <button id="tontest">Ton testen</button>
+  <p>Mit Tastatur: Die kleinen Tastensymbole an den Bedienelementen zeigen, welche Taste sie auslöst. Die vier Pfeiltasten lenken. W gibt mehr Schub, S weniger, die Leertaste vollen Schub, solange sie gedrückt ist. In Missionen feuert sie die Kanone. Auf der Übersicht führt Esc zurück.</p>
+  <div><button id="zu">Weiterfliegen</button><button id="neu">Neu starten</button></div>
+  <small>Planetenkarten: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0, bearbeitet. Erde: NASA Blue Marble, Black Marble, VIIRS und MODIS über NASA GIBS. Cape Canaveral: Luftbilder USGS The National Map, Wasserflächen © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Mond, Mars und Merkur: NASA/USGS Astrogeology, LRO, Viking, MOLA und MESSENGER. Alle bearbeitet. Pluto: NASA/JHUAPL/SwRI, bearbeitet. Io, Europa und Titan: NASA/JPL/USGS Astrogeology, bearbeitet. Raumanzug: nach einem <a href="https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/">3D-Modell der NASA</a>, bearbeitet. Bilder der Piloten: erfundene Personen, erzeugt mit <a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">FLUX.2 klein</a>, Apache-2.0-Lizenz. Stimmen: frei entworfen und von keiner echten Person, erzeugt mit <a href="https://github.com/QwenLM/Qwen3-TTS">Qwen3-TTS</a>, Apache-2.0-Lizenz, bearbeitet. Cockpit: eigenes Modell, Leder, Stoff und Lack nach Vorlagen von <a href="https://ambientcg.com/">ambientCG</a>, CC0. Cockpitschrift: <a href="https://b612-font.com/">B612</a>, SIL Open Font License. 3D-Technik: three.js, MIT-Lizenz.</small>
+</dialog>
+<div id="fehler" hidden><p>Die 3D-Ansicht lässt sich hier nicht laden. Bitte die Seite neu öffnen oder einen aktuellen Browser nutzen.</p></div>
+<script type="module" src="js/spiel.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
