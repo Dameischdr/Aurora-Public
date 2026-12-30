@@ -103,12 +103,13 @@ export function baueRover(c) { // c: boden, env, tex, o, st, lp (Schiff), lage, 
       gier = bg; camG = gier; this.setze(c.lp.x, c.lp.z, gier); m.falten(0); ton.spiel('fahrwerk'); if (M) { rede(A.m + '_1'); for (const x of teile) { x.g.visible = !A.setzen; x.fertig = x.ok = false; } station.ok = false; } else rede(...(KRALLEN.includes(id) ? ['ro_start', 'ro_krallen'] : ['ro_start'])); },
     zurueck() { this.an = false; v = 0; unter = null; faecher.visible = false; if (ph === 'raus') { m.falten(1); aus = 1; } ph = 'steht'; licht.intensity = 0; for (const f of stellen) f.s.visible = f.ring.visible = false; ton.surren(0); this.merken(); },
     merken() { if (ph === 'drin') return; st.rover[id] = [+p.x.toFixed(1), +p.z.toFixed(1), +gier.toFixed(2)]; c.merke(); },
+    get station() { const f = stellen.find(f => f.mission && !f.teil); return f && { p: f.p.clone().setY(f.p.y + 1.5), r: Math.max(2.4, f.r + .8) }; },
     get reichweite() { if (unter || ph !== 'fahrt' || this.mfertig) return null; return stellen.find(f => offen(f) && !f.teil && Math.hypot(f.p.x - p.x, f.p.z - p.z) < Math.max(f.r, f.hart) + 3.4) || null; },
     get springt() { return (st.ausbau.rover || 0) > 0; }, get beschaeftigt() { return !!unter; },
     tun() { const f = this.reichweite; if (!f) return; unter = { f, t: 0 }; v *= .3; ton.spiel('scan'); },
     hupfen() { if (!this.springt || ph !== 'fahrt' || luftZ > .05 || unter) return; const g = G[id]; vy = KRALLEN.includes(id) ? 2.4 : Math.min(4.2, Math.sqrt(2 * g * 5.5)); luftZ = .06; y += .05; ton.spiel('hupf'); for (let i = 0; i < 26; i++) { const w = i * .24; boden.staub.neu(a.set(p.x, y + .15, p.z), b.set(Math.cos(w) * 3.4, .5, Math.sin(w) * 3.4), SF, .5, 1.3, .4, .9, 1); } },
     _gefunden(f) {
-      if (f.mission) { station.ok = true; f.fertig = true; this.mfertig = .001; ton.spiel('strom'); ton.spiel(A.klang || 'fanfare'); rede(A.m + '_ok'); return; }
+      if (f.mission) { station.ok = true; f.fertig = true; this.mfertig = .001; c.geschafft?.(M, this.station); ton.spiel('strom'); ton.spiel(A.klang || 'fanfare'); rede(A.m + '_ok'); return; }
       const vorher = gezaehlt(); if (!st.funde.includes(f.k)) st.funde.push(f.k); this.merken(); ton.spiel('fanfare'); const n = gezaehlt(), extra = n === funde.length ? 'ro_fertig' : n === 3 && vorher < 3 ? 'ro_vier' : null; rede(f.k, ...(extra ? [extra] : [])); if (n === funde.length) c.stern?.();
     },
     haltung(dt, sofort) { // Räder folgen dem Boden, der Aufbau neigt sich mit

@@ -56,7 +56,7 @@ body:not(.fliegt):not(.steigt) :is(#ansicht,#karteknopf),body:not(.fliegt) #raet
 
 @media(max-width:560px){.check #knoepfe{top:calc(var(--ro) + 58%)}}
 #marken button{touch-action:none;position:absolute;left:0;top:0;width:88px;height:48px;margin:-24px -44px;background:none;border:0;font-size:14px;line-height:1;color:#dfe7ed;text-shadow:0 0 5px #000,0 0 5px #000;padding-top:27px;will-change:transform}#marken button::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:1px solid #ffffff80;border-radius:50%}
-#ziel,#pfeil{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}#ziel{border:1.5px solid var(--blau);border-radius:50%}#ziel b{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font-weight:500;font-size:17px;white-space:nowrap;text-shadow:0 0 6px #000}
+#ziel,#pfeil{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}#ziel{border-radius:50%}#ziel.kreis{border:1.5px solid var(--blau)}#ziel b{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font-weight:500;font-size:17px;white-space:nowrap;text-shadow:0 0 6px #000}
 #pfeil svg{width:40px;margin:-20px;fill:var(--blau)}
 #hier{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}#hier::before{content:"";position:absolute;width:34px;height:34px;margin:-18px;border:1.5px solid #ff9a5cc0;border-radius:50%}
 dialog{max-width:min(600px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;touch-action:pan-y;border:1px solid var(--linie);border-radius:18px;padding:26px 28px;background:#10151a;color:var(--weiss);font-weight:400}dialog::backdrop{background:#000a}
@@ -238,3 +238,10 @@ html.app dialog{max-height:calc(100% - 32px - var(--ro) - var(--ru))}
 html.app #hud{max-width:calc(100vw - 2*max(var(--rl),var(--rr)) - 420px)}
 .nurapp,html.app .nurclaude{display:none}html.app .nurapp{display:block}
 #titel #offline{margin:10px 0 0;font-size:15px;color:var(--matt)}
+#kippan{display:none;position:absolute;z-index:4;left:50%;top:calc(var(--ro) + calc(var(--g)*1.4 + 104px));transform:translateX(-50%);min-height:48px;padding:0 22px;border-radius:99px;font-weight:600}.fliegt #kippan:not([hidden]),.landet #kippan:not([hidden]){display:block}:is(.ueber,.springt,.film,.kippen) #kippan{display:none!important}
+/* Vor- und Abspann: Balken oben und unten, Schrift unten links, alle Bedienelemente sind weg */
+#film{position:absolute;inset:0;z-index:6}#film[hidden]{display:none}#film>i{position:absolute;left:0;right:0;height:9%;background:#000;animation:balken .5s ease-out both}#film>i:first-child{top:0;transform-origin:top}#film>i:nth-child(2){bottom:0;transform-origin:bottom}@keyframes balken{from{transform:scaleY(0)}}
+#filmtext{position:absolute;left:calc(var(--rl) + clamp(20px,5vw,64px));right:calc(var(--rr) + 190px);bottom:calc(9% + clamp(14px,4vh,40px));max-width:34em;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s;text-shadow:0 0 14px #000,0 1px 4px #000;pointer-events:none}#filmtext.da{opacity:1;transform:none}#filmtext h2{margin:0;font-size:clamp(28px,5.4vmin,52px);font-weight:600;line-height:1.1}#filmtext p{margin:8px 0 0;font-size:clamp(16px,2.5vmin,22px);color:#e6ebf0}#filmtext.schlecht h2{color:#ffb08a}
+#filmweg{position:absolute;right:calc(var(--rr) + clamp(14px,3vw,34px));bottom:calc(var(--ru) + max(1.2%,8px));min-height:44px;padding:0 20px;border-radius:99px;font-size:16px;background:#12161bd0}
+body.film>:not(#bild):not(#film):not(#funkbild):not(dialog):not(script){opacity:0!important;pointer-events:none!important}
+body.film #funkbild{left:auto;right:calc(var(--rr) + clamp(14px,3vw,34px));top:calc(9% + 18px)}

@@ -2,7 +2,7 @@
 const KNOEPFE = { los: 'Leertaste', direktlos: 'O', direkt: 'O', ueberspringen: 'Z', sprung: 'J', landen: 'B', naeher: 'N', kanone: 'F', rakete: 'X', rover: 'D', drohne: 'D', sonde: 'D', gang: 'Ö', tun: 'Leer', hupf: 'H', notruf: 'H', abbruch: 'Esc',
   mehr: 'E', rueck: 'R', rueckknopf: 'R', karteknopf: 'M', ansicht: 'C', logknopf: 'L', raetsel: 'Q', laut: 'T', eltern: 'I', lzu: 'Esc', zu: 'Esc' };
 const ROLLEN = ['A', 'V', 'G'], ORTSTASTEN = { sonne: '1', merkur: '2', venus: '3', erde: '4', mond: '5', mars: '6', asteroiden: '7', jupiter: '8', saturn: '9', uranus: '0', neptun: 'ß', pluto: 'P', komet: 'K', io: 'U', europa: 'Y', titan: 'Ü',
-  alba: '1', fero: '2', liora: '3', quadra: '4', orun: '5', karn: '6', fessel: '7', nox: '8', system0: 'Ä', system1: 'Ä' }; // im Triga-System gelten die Ziffern für die Ziele dort, Ä springt ins andere Sternsystem
+  alba: '1', fero: '2', liora: '3', orun: '4', karn: '5', fessel: '6', nox: '7', system0: 'Ä', system1: 'Ä' }; // im Triga-System gelten die Ziffern für die Ziele dort, Ä springt ins andere Sternsystem
 const EIGEN = ['Leertaste', 'Leer', 'F', 'Esc']; // behandelt das Spiel selbst oder der Browser
 const $ = id => document.getElementById(id), zeige = (b, t) => { b.dataset.taste = t; b.setAttribute('aria-keyshortcuts', t.startsWith('Leer') ? 'Space' : t === 'Esc' ? 'Escape' : t); };
 const sichtbar = b => { if (b.disabled || !b.getClientRects().length) return false; const s = getComputedStyle(b); return s.visibility === 'visible' && s.pointerEvents !== 'none'; };

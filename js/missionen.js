@@ -16,7 +16,7 @@ const wache = E => { const l = E.schutz.filter(x => x.lebt); return l[Math.floor
 // ---------- Triga-System: Freibund gegen das Eiserne Imperium ----------
 // ziel: Angreifer haben es auf x abgesehen. anflug: Angreifer kommen von weit her. staffel: Schwalben des Freibunds fliegen als Helfer mit.
 const ziel = x => ({ get lebt() { return x.lebt !== false; }, p: x.p }),
-  anflug = (E, typ, n, opfer, seite = pm(), weit = 84) => { E.ton.spiel('alarm'); for (let i = 0; i < n; i++) E.neu(typ, E.p(seite * (weit + i * 8), s(-6, 14), s(6, 30)), { extra: { opfer: opfer ? ziel(opfer) : null } }); },
+  anflug = (E, typ, n, opfer, seite = pm(), weit = 84, mehr = {}) => { E.ton.spiel('alarm'); for (let i = 0; i < n; i++) E.neu(typ, E.p(seite * (weit + i * 8), s(-6, 14), s(6, 30)), { extra: { opfer: opfer ? ziel(opfer) : null, ...mehr } }); },
   staffel = (E, n, wo, platz) => Array.from({ length: n }, (_, i) => { const d = E.neu('schwalbe', wo.clone().add(E.p((i - (n - 1) / 2) * 3.4, i % 2 * 1.5, 0)), { v: E.p(0, 0, -13), extra: { still: true, platz } }); E.K.richte(d, E.p(0, 0, -1)); return d; });
 // Die Lanze des Brechers: ein Strahl vom Kern zwischen den beiden Rümpfen nach vorn. Erst glüht er nur, dann trifft er alles, was vor dem Bug steht
 function lanzenstrahl(E, M, O) {
@@ -124,7 +124,7 @@ export const MISSIONEN = [
       const M = E.neu('mutter', E.p(0, -3, 34), { extra: { still: true } }); M.hp = 0; E.K.richte(M, E.p(1, 0, 0)); E.K.huelle = { m: M.m, boxen: [[0, -.6, 0, 12.6, 3.4, 33], [0, 4.6, 8, 5.4, 2.8, 17.5], [0, 0, -40, 6, 2.6, 11]] };
       for (const q of [[10, 1.1, -11], [10, 1.1, 23], [5, 3.6, -22], [-10, 1.1, 8]]) E.neu('geschuetz', E.v(...q), { an: M.m }); const G = [[9.5, 1.2, 6], [2.5, 7.8, 2], [4, 3.7, -27]].map(q => E.neu('generator', E.v(...q), { an: M.m })), C = E.neu('kern', E.v(0, -7.2, -14), { an: M.m }); C.sicher = true;
       let n = 5; E.immer = dt => { n -= dt; if (n < 0 && E.feinde() < 3) { n = 17; E.neu(Math.random() < .5 ? 'keiler' : 'splitter', E.K.punkt(M.m, 16, -1, 10)); } }; E.auftrag('Zerstöre die drei Schildgeneratoren', 'Generatoren', 3, 'generator'); E.sag('m9_1'); yield () => E.hat >= 1; E.sag('m9_2'); yield () => E.hat >= 3;
-      C.sicher = false; E.auftrag('Triff den Kern unter dem Rumpf', 'Kern', () => C.lebt ? Math.ceil(C.hp / C.max * 100) + ' %' : 'aus'); E.sag('m9_3'); yield () => !C.lebt; E.immer = null; E.unverwundbar = true; for (const d of [...E.K.dinge.filter(d => d.feind), ...E.alle('geschuetz')]) { E.K.knall(E.K.ort(d, E.v()).clone(), 1); E.K.weg(d); }
+      C.sicher = false; E.auftrag('Triff den Kern unter dem Rumpf', 'Kern', () => C.lebt ? Math.ceil(C.hp / C.max * 100) + ' %' : 'aus'); E.sag('m9_3'); yield () => !C.lebt; E.immer = null; E.unverwundbar = true; E.zeig(M.p, 34); for (const d of [...E.K.dinge.filter(d => d.feind), ...E.alle('geschuetz')]) { E.K.knall(E.K.ort(d, E.v()).clone(), 1); E.K.weg(d); }
       for (let i = 0; i < 13; i++) { E.K.knall(E.K.punkt(M.m, s(-10, 12), s(-2, 6), s(-34, 30)), s(1.2, 2.6)); yield .22; } E.K.knall(M.p.clone(), 7); E.K.knall(E.K.punkt(M.m, 0, 0, 22), 5); E.K.knall(E.K.punkt(M.m, 0, 0, -24), 5); E.K.huelle = null; E.K.weg(M); yield 2.5;
     } },
   { id: 'm16', ort: 'erde', name: 'Die Schlacht um die Erde', haerte: .84, kurz: 'Zirr, Borruk und Quarin greifen gemeinsam an. Jetzt zählt es.', radius: 150, dritte: ['Schutzring der Erde über 50 Prozent', E => E.ring() >= .5],
@@ -151,7 +151,7 @@ export const MISSIONEN = [
       const A = E.neu('arche', E.p(0, -6, 34), { extra: { still: true } }); E.K.richte(A, E.p(1, 0, 0)); E.K.huelle = { m: A.m, boxen: [...E.orte.arche.boxen, ...(E.orte.arche.hangarboxen || [])] }; E.schutz = { lebt: true, p: A.p, r: 13, hp: 90 }; let getroffen = false;
       E.auftrag('Fang die Bomber ab', 'Arche', () => Math.max(0, Math.round(E.schutz.hp / 90 * 100)) + ' %'); E.immer = () => { if (E.schutz.hp <= 0) E.verloren('m22_verloren'); else if (!getroffen && E.schutz.hp < 80) { getroffen = true; E.sag('m22_3'); } };
       E.sag('x_sena_3', 'm22_1'); yield 6; staffel(E, 4, E.K.punkt(A.m, E.orte.arche.hangar[0], E.orte.arche.hangar[1] - 3, E.orte.arche.hangar[2]), E.p(0, 16, 30)); yield 5;
-      for (const [i, [h, r]] of [[2, 0], [2, 2], [3, 2], [4, 3]].entries()) { anflug(E, 'hammer', h, E.schutz); if (r) E.welle({ reifjaeger: r }); if (i === 1) E.sag('m22_2'); yield ruhe(E); yield 2.5; }
+      for (const [i, [h, r]] of [[2, 0], [2, 2], [3, 2], [4, 3]].entries()) { anflug(E, 'hammer', h, E.schutz, pm(), 104, { fern: 62, n: 9 }); /* Bomber schießen aus sicherer Entfernung auf die Arche */ if (r) E.welle({ reifjaeger: r }); if (i === 1) E.sag('m22_2'); yield ruhe(E); yield 2.5; }
     } },
   { id: 'm23', ort: 'karn', name: 'Der Brecher', kurz: 'Ein Schlachtschiff des Imperiums schickt die Bomber los. Schalte es aus.', sonder: true, haerte: .7, zeit: 300, radius: 150, plus: 150, kulisse: ['amboss'], danach: ['x_varn_3'],
     *lauf(E) {
@@ -161,7 +161,7 @@ export const MISSIONEN = [
       E.immer = nach; E.auftrag('Zerstöre die drei Schildgeneratoren', 'Generatoren', 3, 'eisern_generator'); E.sag('m23_1'); yield () => E.hat >= 1; E.sag('x_varn_2'); yield () => E.hat >= 3;
       C.sicher = false; E.auftrag('Triff die Lanze zwischen den Rümpfen', 'Lanze', () => C.lebt ? Math.ceil(C.hp / C.max * 100) + ' %' : 'aus'); E.sag('m23_2');
       const S = lanzenstrahl(E, M, O); let uhr = 11, gewarnt = false; E.immer = dt => { nach(dt); uhr -= dt; if (uhr < 3.2 && uhr > 0) { S.laden(1 - uhr / 3.2); if (!gewarnt) { gewarnt = true; E.sag('m23_3'); } } else if (uhr <= 0) { S.feuer(Math.min(1, -uhr * 5) * Math.min(1, (2.2 + uhr) * 3)); if (S.trifft()) E.brand(34 * dt); if (uhr < -2.2) { uhr = 12; S.aus(); } } };
-      yield () => !C.lebt; E.immer = null; S.aus(); E.unverwundbar = true; for (const d of [...E.K.dinge.filter(d => d.feind), ...E.alle('eisern_turm')]) { E.K.knall(E.K.ort(d, E.v()).clone(), 1); E.K.weg(d); }
+      yield () => !C.lebt; E.immer = null; S.aus(); E.unverwundbar = true; E.zeig(M.p, 40); for (const d of [...E.K.dinge.filter(d => d.feind), ...E.alle('eisern_turm')]) { E.K.knall(E.K.ort(d, E.v()).clone(), 1); E.K.weg(d); }
       for (let i = 0; i < 9; i++) { E.K.knall(E.K.punkt(M.m, s(-13, 13), s(-3, 9), s(-34, 52)), s(1.2, 2.4)); if (i % 3 === 0) E.K._flucht(E.K.punkt(M.m, s(-10, 10), 9, s(0, 40)), 2); yield .3; } E.K.huelle = null; M.v.copy(E.p(.5, -.3, .35)); M.dw = .03; M.dreh.set(.3, .1, 1).normalize(); yield 3.5;
     } },
   { id: 'm24', ort: 'fessel', name: 'Die Sternfessel', kurz: 'Die Kampfstation zielt auf Liora. Zerstöre die Kupplungen und befreie den gefangenen Stern.', sonder: true, haerte: .78, zeit: 150, radius: 200, weit: 185, kulisse: ['amboss', 'brecher'], danach: ['x_sena_6'], dritte: ['Noch über eine Minute Zeit', E => E.rest >= 60],
@@ -170,7 +170,7 @@ export const MISSIONEN = [
       W.stern(true); W.kupplungen(false); E.rest = 190; E.auftrag('Zerstöre die drei Kupplungen', 'Strahl feuert in', () => E.uhrzeit(Math.max(0, E.rest))); let n = 9;
       E.immer = dt => { E.rest -= dt; W.laden(Math.max(0, 1 - E.rest / 190) ** 2 * .5); E.text = `Zerstöre die Kupplungen: ${weg()} von 3`; if (E.rest <= 0) { W.laden(1); E.verloren('m24_verloren'); } n -= dt; if (n < 0 && E.feinde() < 3) { n = 15; E.welle({ reifjaeger: 2 }); } };
       E.sag('x_sena_5', 'm24_1'); staffel(E, 4, E.p(-12, 6, -58), E.p(0, 26, 40)); yield () => weg() >= 1; E.sag('m24_2'); yield () => weg() >= 2; E.sag('m24_3'); yield () => weg() >= 3;
-      E.immer = null; E.unverwundbar = true; E.sag('m24_4', 'x_varn_4'); W.laden(0); for (const d of E.K.dinge.filter(d => d.feind)) { E.K.knall(d.p.clone(), 1); E.K.weg(d); }
+      E.immer = null; E.unverwundbar = true; E.zeig(E.planet.p, E.o.r * 1.15); E.sag('m24_4', 'x_varn_4'); W.laden(0); for (const d of E.K.dinge.filter(d => d.feind)) { E.K.knall(d.p.clone(), 1); E.K.weg(d); }
       const mitte = E.K.punkt(W.station, 0, 0, 0); for (let i = 0; i < 26; i++) { W.ausbruch(i / 25); if (i % 2 === 0) E.K.knall(mitte.clone().add(E.p(s(-1, 1), s(-1, 1), s(-1, 1)).normalize().multiplyScalar(s(30, 80))), s(1.6, 3.4)); if (i % 6 === 0) E.K._flucht(mitte.clone().add(E.p(s(-60, 60), s(-60, 60), -20)), 2); yield .2; } yield 1.5;
     } },
 ];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Aurora Sonnensystemflug</title>
 <link rel="artifact-thumbnail" href="vorschau.jpg">
-<meta name="claude:search" content="Aurora ist ein realistischer 3D-Flug durch das Sonnensystem für das iPad. Start in Cape Canaveral, freier Flug oder Raumsprung zu Sonne, Planeten, Pluto, Asteroiden, Komet und den Monden Io, Europa und Titan. Landungen, Rover, Erkundungsdrohne und Weltraumspaziergang. Eine Geschichte in sechs Kapiteln mit zwanzig Missionen und sprechendem Piloten. Dazu ein erfundenes Sternsystem mit mehreren Sonnen, Würfelplanet, Schwarzem Loch, Rebellen und Kampfstation. Gesprochene Erklärungen auf Deutsch für Kinder ab sechs Jahren. Auch: Planetarium, Weltraum-Simulator, Lernspiel.">
+<meta name="claude:search" content="Aurora ist ein realistischer 3D-Flug durch das Sonnensystem für das iPad. Start in Cape Canaveral, freier Flug oder Raumsprung zu Sonne, Planeten, Pluto, Asteroiden, Komet und den Monden Io, Europa und Titan. Landungen, Rover, Erkundungsdrohne und Weltraumspaziergang. Eine Geschichte in sechs Kapiteln mit zwanzig Missionen und sprechendem Piloten. Dazu ein erfundenes Sternsystem mit mehreren Sonnen, Schwarzem Loch, Rebellen und Kampfstation. Gesprochene Erklärungen auf Deutsch für Kinder ab sechs Jahren. Auch: Planetarium, Weltraum-Simulator, Lernspiel.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,6 +26,7 @@
 <div id="marken"></div>
 <p id="tonhinweis" hidden>Ton ist angehalten. Tippe einmal aufs Bild.</p>
 <p id="kipphinweis" role="status" hidden></p>
+<button id="kippan" hidden>Kippen einschalten</button>
 <div id="ich" hidden><b>Hier bist du</b></div>
 <div id="kartenfuss"><div id="massstab" aria-hidden="true"><i></i><span></span></div><p id="strecke"></p><button id="innen">Innere Planeten</button></div>
 <div id="konsole"><button aria-label="Strom einschalten"></button><button aria-label="Luke schließen"></button><button aria-label="Treibstoffpumpen gedrückt halten"></button><button aria-label="Haltearme lösen"></button></div>
@@ -70,6 +71,7 @@
 <button id="hupf" hidden>Hüpfen</button>
 <div id="sucher" aria-hidden="true"></div>
 <div id="helm" aria-hidden="true"></div>
+<div id="film" hidden><i></i><i></i><div id="filmtext"><h2></h2><p></p></div><button id="filmweg">Überspringen</button></div>
 <div id="funkbild" hidden><div></div><b id="funkname"></b></div>
 <div id="hud" hidden><span>Schutzschild <b id="schildz">100</b></span><div><i id="schildb"></i></div></div>
 <button id="abbruch">Abbrechen</button>
@@ -104,7 +106,8 @@
   <p class="nurapp">Der Fortschritt sichert sich von selbst auf diesem Gerät: Missionen, Sterne, Ausbauten, Funde, Pilot und der letzte Ort. Die App braucht kein Internet. Löschen geht im Logbuch.</p>
   <p>Das Abzeichen rechts öffnet Missionen, Werkstatt und Logbuch. Zum Ausprobieren gibt es dort ganz oben den Testmodus: Mit ihm sind alle Missionen sofort wählbar, ohne Reihenfolge. Kanone und Raketen erscheinen nur, wenn es etwas zu treffen gibt: Angreifer in Missionen und lose Felsbrocken unterwegs. Kanone gedrückt halten, Raketen antippen. Das Schiff dreht sich grob zum nächsten Ziel, genau zielen musst du selbst: Leuchtet der Rahmen grün, triffst du. Klappt es länger nicht, hilft das Schiff mehr mit. Die Angreifer gehören zu drei erfundenen Völkern: Zirr, Borruk und Quarin. Mit jeder Mission werden sie stärker, Ausbauten aus der Werkstatt helfen dagegen. Aus getroffenen Schiffen steigt die Besatzung immer rechtzeitig in Fluchtkapseln aus. Auch dein Schiff geht nie kaputt: Ist der Schutzschild leer, zieht es sich zurück.</p>
   <p>Die Missionen erzählen eine Geschichte in sechs Kapiteln. Der gewählte Pilot spricht unterwegs mit. Im Logbuch lässt sich jedes begonnene Kapitel noch einmal anhören.</p>
-  <p>Ganz rechts in der Leiste führt ein Raumsprung ins Triga-System. Es ist frei erfunden: die Sonnen Alba und Fero, Liora als Heimat der Rebellen, der Würfelplanet Quadra, der Ringplanet Orun, die Schmiedewelt Karn, das Schwarze Loch Nox und die Kampfstation Sternfessel mit einem gefangenen Stern. Dort wehrt sich der Freibund gegen das Eiserne Imperium. Davon erzählen vier Missionen in einem Sonderkapitel, das von Anfang an offen ist. Zurück geht es an derselben Stelle über den Knopf Sonnensystem.</p>
+  <p>Ganz rechts in der Leiste führt ein Raumsprung ins Triga-System. Es ist frei erfunden: die Sonnen Alba und Fero, Liora als Heimat der Rebellen, der Ringplanet Orun, die Schmiedewelt Karn, das Schwarze Loch Nox und die Kampfstation Sternfessel mit einem gefangenen Stern. Dort wehrt sich der Freibund gegen das Eiserne Imperium. Davon erzählen vier Missionen in einem Sonderkapitel, das von Anfang an offen ist. Zurück geht es an derselben Stelle über den Knopf Sonnensystem.</p>
+  <p>Nahe am Schwarzen Loch Nox zieht ein starker Sog. Mit Kapsel retten beginnt dort eine gefährliche Rettung: Hol die Kapsel und entkomme mit vollem Schub. Links stehen der Sog, der nötige Schub und wie viel schneller die Zeit zu Hause vergeht. Wer hineinfällt, kommt in unserer Geschichte an einem anderen Ort wieder heraus.</p>
   <p>Mit Aussteigen beginnt an jedem Himmelskörper außer der Sonne ein Weltraumspaziergang. Die Pfeile lassen den Piloten nach oben, unten, links und rechts schweben, der Schubhebel nach vorn. In Reparatur-Missionen schaut er immer zum nächsten Ziel, am Ziel bremst er von selbst. Zum Schrauben, Ziehen und Einsetzen den hellen Knopf gedrückt halten. Die Luft wird knapp, geht aber nie ganz aus.</p>
   <p>Die Begleitdrohnen starten in Missionen mit der Taste Drohnen. Sie greifen an, schützen das Schiff oder sammeln Kapseln ein, danach laden sie an Bord wieder auf. An jedem Himmelskörper gibt es außerdem eine Erkundungsdrohne mit drei Punkten zum Entdecken.</p>
   <p>Nach der Landung lässt sich ein Rover aussetzen, außer auf der Erde. Pfeil nach oben fährt vorwärts, die hellen Lichtsäulen zeigen Funde. Der Rover bleibt dort und wartet auf den nächsten Besuch. Was er findet, ist echten Entdeckungen nachempfunden.</p>

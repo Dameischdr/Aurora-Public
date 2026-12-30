@@ -67,9 +67,9 @@ export function baueSprung(szene) {
   const geo = new T.BufferGeometry(); geo.setIndex(ix); geo.setAttribute('position', new T.BufferAttribute(p, 3)); geo.setAttribute('e', new T.BufferAttribute(e, 1)); geo.setAttribute('f', new T.BufferAttribute(f, 3)); const su = { lauf: { value: 0 }, lang: { value: 0 }, k: { value: 0 } };
   const linien = new T.LineSegments(geo, new T.ShaderMaterial({ uniforms: su, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: `attribute float e;attribute vec3 f;uniform float lauf,lang,k;varying vec3 vF;void main(){float z=fract(position.z+lauf)*300.-310.,q=z+e*max(lang,.35);float s=smoothstep(.0,30.,lang);vF=f*k*mix(1.,mix(.85,.10,e),s)*smoothstep(-310.,-250.,z)*(1.-smoothstep(-60.,-6.,z)*(1.-s));gl_Position=projectionMatrix*modelViewMatrix*vec4(position.xy,min(q,-.4),1.);}`, fragmentShader: `varying vec3 vF;void main(){gl_FragColor=vec4(vF,1.);}` })); linien.frustumCulled = false; linien.renderOrder = 4; g.add(linien);
   // Tunnel: treibende Lichtwolken in Blau und Weiß, in sich verdreht, dazu feine Fäden, die nach vorn zusammenlaufen
-  const tu = { zeit: { value: 0 }, k: { value: 0 }, dreh: { value: 0 } }, biege = `vec3 b(vec3 q){float w=smoothstep(0.,-300.,q.z);q.x+=sin(q.z*.010+zeit*.7)*9.*w;q.y+=cos(q.z*.009+zeit*.55)*6.*w;return q;}`, tg = new T.CylinderGeometry(15, 15, 340, 80, 60, true); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -140);
+  const tu = { zeit: { value: 0 }, k: { value: 0 }, dreh: { value: 0 }, glut: { value: 0 } }, biege = `vec3 b(vec3 q){float w=smoothstep(0.,-300.,q.z);q.x+=sin(q.z*.010+zeit*.7)*9.*w;q.y+=cos(q.z*.009+zeit*.55)*6.*w;return q;}`, tg = new T.CylinderGeometry(15, 15, 340, 80, 60, true); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -140);
   const tunnel = new T.Mesh(tg, new T.ShaderMaterial({ uniforms: tu, side: T.BackSide, transparent: true, depthWrite: false, vertexShader: `varying vec3 vP;uniform float zeit;${biege}void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(b(position),1.);}`,
-    fragmentShader: `precision highp float;varying vec3 vP;uniform float zeit,k,dreh;${RAUSCHEN}
+    fragmentShader: `precision highp float;varying vec3 vP;uniform float zeit,k,dreh,glut;${RAUSCHEN}
     float f2(vec3 p){return n3(p)*.62+n3(p*2.13+7.1)*.38;}
     void main(){float a=atan(vP.y,vP.x),t=-vP.z,z=log(1.+max(0.,t)*.06)*3.1,v=smoothstep(4.,190.,t);
      float d1=a+z*.42+dreh,d2=a+z*.30+dreh*.7;vec2 r1=vec2(cos(d1),sin(d1)),r2=vec2(cos(d2),sin(d2));
@@ -77,9 +77,9 @@ export function baueSprung(szene) {
      float wolke=f2(vec3(r1*2.7+w*1.1,z*1.05-zeit*3.1+w*1.3)),fetz=f2(vec3(r2*6.5+w*.8,z*1.6-zeit*4.6)),faden=n3(vec3(r2*34.,z*.55-zeit*5.2));
      float hell=smoothstep(.40,.86,wolke),weiss=smoothstep(.56,.90,wolke*.62+fetz*.50);
      vec3 c=mix(vec3(.004,.016,.075),vec3(.030,.135,.56),smoothstep(.22,.72,wolke));c=mix(c,vec3(.17,.40,1.02),hell*.70);c=mix(c,vec3(.72,.90,1.30),weiss*.62);
-     c+=vec3(.36,.58,1.1)*pow(faden,5.)*(.25+fetz*.8);c*=mix(.50,1.15,v);c+=vec3(.50,.72,1.30)*pow(v,2.8)*.70;gl_FragColor=vec4(c,k);}` })); tunnel.frustumCulled = false; tunnel.renderOrder = 3; g.add(tunnel);
+     c+=vec3(.36,.58,1.1)*pow(faden,5.)*(.25+fetz*.8);c*=mix(.50,1.15,v);c+=vec3(.50,.72,1.30)*pow(v,2.8)*.70;c=mix(c,vec3(c.b*1.25,c.g*.62,c.r*.45+c.b*.06),glut);gl_FragColor=vec4(c,k);}` })); tunnel.frustumCulled = false; tunnel.renderOrder = 3; g.add(tunnel);
   const tor = new T.Mesh(new T.CircleGeometry(46, 48), new T.ShaderMaterial({ uniforms: tu, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: `varying vec2 vQ;uniform float zeit;${biege}void main(){vQ=position.xy/46.;vec3 m=b(vec3(0.,0.,-304.));gl_Position=projectionMatrix*modelViewMatrix*vec4(m+vec3(position.xy,0.),1.);}`,
-    fragmentShader: `precision highp float;varying vec2 vQ;uniform float zeit,k,dreh;${RAUSCHEN}void main(){float r=length(vQ)*3.07,a=atan(vQ.y,vQ.x)+dreh+r*1.3;float n=n3(vec3(cos(a)*2.4,sin(a)*2.4,r*2.-zeit*2.2));vec3 c=vec3(.95,1.12,1.45)*exp(-r*1.9)*(.75+n*.5)+vec3(.36,.62,1.3)*exp(-r*.95)*(.55+n*.7);gl_FragColor=vec4(c*k,k*smoothstep(3.,1.0,r));}` })); tor.frustumCulled = false; tor.renderOrder = 3.5; g.add(tor);
+    fragmentShader: `precision highp float;varying vec2 vQ;uniform float zeit,k,dreh,glut;${RAUSCHEN}void main(){float r=length(vQ)*3.07,a=atan(vQ.y,vQ.x)+dreh+r*1.3;float n=n3(vec3(cos(a)*2.4,sin(a)*2.4,r*2.-zeit*2.2));vec3 c=vec3(.95,1.12,1.45)*exp(-r*1.9)*(.75+n*.5)+vec3(.36,.62,1.3)*exp(-r*.95)*(.55+n*.7);c=mix(c,vec3(c.b*1.2,c.g*.7,c.r*.5),glut);gl_FragColor=vec4(c*k,k*smoothstep(3.,1.0,r));}` })); tor.frustumCulled = false; tor.renderOrder = 3.5; g.add(tor);
   g.visible = false; return { g, su, tu, linien, tunnel };
 }
 

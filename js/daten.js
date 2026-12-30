@@ -216,7 +216,7 @@ export const TEXTE = {
 };
 // ---------- Das Triga-System ----------
 // Ein ausgedachtes Sternsystem mit drei Sonnen, zu erreichen nur mit dem Raumsprung. Es liegt im Spiel am selben Nullpunkt wie das Sonnensystem: Gezeigt wird immer nur das System, in dem das Schiff gerade ist.
-// Alba steht in der Mitte, Fero kreist um sie. licht = Farbe des Sternenlichts, sternton = [Farbe, wie weiß] für die Oberfläche. form: 'wuerfel', 'station' oder 'loch' sind eigene Körper statt einer Kugel mit Karte.
+// Alba steht in der Mitte, Fero kreist um sie. licht = Farbe des Sternenlichts, sternton = [Farbe, wie weiß] für die Oberfläche. form: 'station' oder 'loch' sind eigene Körper statt einer Kugel mit Karte.
 // grund = so nah kommt das Schiff heran (in Radien), wenn es nicht die übliche Kugel ist.
 export const TRIGA = [
   { id: 'alba', name: 'Alba', auf: 'Kurs auf Alba, die weiße Sonne.', r: 9000, mal: 2.5, dist: 0, winkel: 0, y: 0, tilt: 4, spin: .005, hover: 1.5, farbe: '#eef3ff', stern: 1, licht: [.86, .93, 1.12], sternton: [[.50, .72, 1.30], .9],
@@ -231,10 +231,6 @@ export const TRIGA = [
     werte: [['Durchmesser', '13 800 km'], ['Zu den Sonnen', '310 Mio. km'], ['Temperatur', 'etwa 18 °C']],
     fakten: ['Das ist Liora, die Heimat der Rebellen. Sie nennen sich Freibund, weil sie frei bleiben wollen.', 'Liora hat warme Meere und dichte Wälder. Nachts leuchten die Küsten türkis.', 'Das Leuchten kommt von winzigen Lebewesen im Wasser. So etwas gibt es auch in den Meeren der Erde.', 'Auf Liora gibt es jeden Morgen zwei Sonnenaufgänge. Erst kommt Alba, dann Fero.'],
     frage: 'Auf welchem Planeten wohnen die Rebellen?' },
-  { id: 'quadra', name: 'Quadra', auf: 'Kurs auf Quadra, den Würfelplaneten.', r: 300, mal: 12.5, dist: 128000, winkel: 190, y: 2600, tilt: 0, spin: .006, hover: 4.4, farbe: '#c9b58a', form: 'wuerfel', grund: 1.62,
-    werte: [['Kantenlänge', '9 000 km'], ['Form', 'Würfel'], ['Meere', 'sechs, eines je Seite']],
-    fakten: ['Das ist Quadra, der Würfelplanet. So einen Planeten kann es in Wirklichkeit nicht geben.', 'Echte Planeten sind rund, weil die Schwerkraft alles gleichmäßig zur Mitte zieht. Im Triga-System gelten unsere eigenen Regeln.', 'Auf einem Würfel sammelt sich das Wasser in der Mitte jeder Seite. Darum hat Quadra sechs runde Meere.', 'Die acht Ecken sind riesige Berge. Sie ragen so hoch hinaus, dass es dort oben keine Luft mehr gibt.'],
-    frage: 'Welcher Planet ist ein Würfel?' },
   { id: 'orun', name: 'Orun', auf: 'Kurs auf Orun, den Ringplaneten.', r: 3400, mal: 12.5, dist: 228000, winkel: -25, y: -3200, tilt: 21, spin: .012, hover: 1.75, farbe: '#b9a2ea', gas: 1, atmo: [.72, .62, 1], atmoK: .4, dick: 1.03, ringe: 1, wirbel: ['.9', '.7', '.2'], hell: '1.7', gasfein: '.10', kippx: .1, rington: [.82, .9, 1.2], eisfarbe: 0xd4dcec,
     werte: [['Durchmesser', '128 000 km'], ['Zu den Sonnen', '850 Mio. km'], ['Ringe', 'aus hellem Eis']],
     fakten: ['Das ist Orun, ein Riese aus Gas mit breiten Ringen. Auch er ist ausgedacht.', 'In seinen Ringen verstecken die Rebellen ihre Werft. Dort bauen und reparieren sie ihre Schiffe.', 'Die Ringe bestehen aus unzähligen Brocken aus Eis. Sie funkeln im Licht der zwei Sonnen.', 'Das große Schiff dort heißt Arche. Es ist das Zuhause der Rebellenflotte.'],
@@ -247,7 +243,7 @@ export const TRIGA = [
     werte: [['Durchmesser', '520 km'], ['Besatzung', 'über 1 Million'], ['Kraftquelle', 'ein gefangener Stern']],
     fakten: ['Das ist die Sternfessel, die Kampfstation des Imperiums. Sie ist ein Ring aus Stahl, so groß wie ein kleiner Mond.', 'In ihrer Mitte hält sie einen winzigen Stern gefangen. Aus ihm holt sie ihre ganze Kraft.', 'Die Station kann das Licht des Sterns zu einem einzigen Strahl bündeln. Davor haben alle Angst.', 'In Wirklichkeit kann niemand einen Stern einfangen. Ein Stern ist viel zu groß und viel zu heiß.'],
     frage: 'Wie heißt die Kampfstation des Imperiums?' },
-  { id: 'nox', name: 'Nox', auf: 'Kurs auf Nox, das Schwarze Loch.', r: 1300, dist: 486000, winkel: 250, y: -8200, tilt: 0, spin: 0, hover: 2.9, farbe: '#ffb36b', form: 'loch', grund: .45,
+  { id: 'nox', name: 'Nox', auf: 'Kurs auf Nox, das Schwarze Loch.', r: 1300, dist: 486000, winkel: 250, y: -8200, tilt: 0, spin: 0, hover: 2.9, farbe: '#ffb36b', form: 'loch', grund: .1,
     werte: [['Art', 'Schwarzes Loch'], ['Masse', 'wie zehn Sonnen'], ['Scheibe', 'glühend heißes Gas']],
     fakten: ['Das ist Nox, die dunkle Sonne. Nox ist ein Schwarzes Loch.', 'Ein Schwarzes Loch zieht so stark an, dass nicht einmal Licht wieder herauskommt. Darum ist es in der Mitte ganz schwarz.', 'Die leuchtende Scheibe ist Gas, das um das Loch herumwirbelt. Dabei wird es glühend heiß.', 'Schwarze Löcher gibt es wirklich. Sie entstehen, wenn ein sehr großer Stern am Ende in sich zusammenfällt.'],
     frage: 'Wer ist so schwer, dass nicht einmal Licht entkommt?' },
@@ -265,7 +261,11 @@ Object.assign(TEXTE, {
   triga_da: 'Wir sind im Triga-System. Schau dich um: Hier gibt es drei Sonnen. Dieses Sternsystem haben wir uns ausgedacht, und hier gelten ein paar eigene Regeln.',
   sol_auf: 'Kurs auf unser Sonnensystem. Es geht nach Hause.', sol_da: 'Willkommen zurück im Sonnensystem. Da vorn leuchtet unsere Erde.',
   nox_nah: 'Siehst du den hellen Bogen über dem Loch? Das ist die Rückseite der Scheibe. Ihr Licht wird um das Schwarze Loch herumgebogen.',
-  quadra_nah: 'Schau auf die Mitte der Seite. Dort liegt das Meer wie eine runde Linse. Die Ecken ragen als Berge bis ins All.',
+  sog_ruf: 'Notruf! Eine Forschungskapsel treibt auf das Schwarze Loch zu. Wenn du mutig bist, tippe auf Kapsel retten.',
+  sog_los: 'Gib Schub und flieg zur Kapsel. Beeil dich, sie sinkt immer tiefer.', sog_fang: 'Der Fangstrahl hält die Kapsel. Gleich haben wir sie.',
+  sog_weg: 'Wir haben sie! Jetzt vollen Schub und nichts wie weg. Das Schwarze Loch zieht uns an.', sog_schub: 'Mehr Schub! Sonst fallen wir hinein!', sog_ok: 'Geschafft! Die Kapsel ist gerettet. Das war knapp.',
+  sog_spaet: 'Die Kapsel ist verloren. Zum Glück sind die Forscher vorher ausgestiegen. Versuch es noch einmal.', sog_zeit: 'Je näher wir dem Schwarzen Loch kommen, desto langsamer läuft unsere Zeit. Zu Hause auf der Erde vergeht sie schneller.',
+  sturz_1: 'Es gibt kein Zurück mehr. Halt dich fest!', sturz_2: 'Niemand weiß, was im Inneren eines Schwarzen Lochs ist. In unserer Geschichte führt es durch einen Tunnel an einen anderen Ort.', sturz_3: 'Wir sind wieder draußen. Aber wo sind wir gelandet?',
   x_sena_gruss: 'Hier ist Kommandantin Sena vom Freibund. Ein Schiff von der Erde? Willkommen auf Liora.',
   x_varn_warn: 'Hier spricht Admiral Varn. Sie nähern sich der Sternfessel. Drehen Sie sofort ab.',
   // Sonderkapitel: Die drei Sonnen

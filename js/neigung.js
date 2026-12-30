@@ -3,10 +3,17 @@ const G = Math.PI / 180, klemm = (v, a, b) => Math.min(b, Math.max(a, v)), warte
 const kurve = (g, tot, voll) => { const b = klemm((Math.abs(g) - tot) / (voll - tot), 0, 1); return Math.sign(g) * b ** 1.35; };
 export function baueNeigung({ wechsel }) { // wechsel(an, grund): Lenkung schaltet um
   const finger = matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0, Lage = window.DeviceOrientationEvent, Bewegung = window.DeviceMotionEvent;
-  let recht = null, stand = '', roh = null, neu = true, r0 = 0, p0 = 0, rs = 0, ps = 0, dreh = '', rahmen = null, uhr = 0, hoert = false;
+  let recht = null, stand = '', roh = null, neu = true, r0 = 0, p0 = 0, rs = 0, ps = 0, dreh = '', rahmen = null, uhr = 0, hoert = false, lageT = 0;
   const bereit = (async () => { try { recht = await window.claude?.use?.('permissions') || null; stand = recht ? await recht.state('motion') : ''; } catch { recht = null; } })();
   const winkel = () => screen.orientation?.angle ?? window.orientation ?? 0;
-  const hoere = e => { if (e.beta === null || e.gamma === null) return; const b = e.beta * G, g = e.gamma * G; roh = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)]; if (!N.an && !N.finger) { N.an = true; neu = true; clearTimeout(uhr); wechsel(true); } };
+  const hoere = e => { if (e.beta === null || e.gamma === null) return; const b = e.beta * G, g = e.gamma * G; lageT = performance.now(); da([-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)]); };
+  const da = v => { roh = v; if (!N.an && !N.finger) { N.an = true; neu = true; clearTimeout(uhr); wechsel(true); } };
+  // Ersatz, falls die Lage ausbleibt: Der Beschleunigungsmesser zeigt ebenfalls, wo oben ist. iPhone und iPad zählen dabei umgekehrt wie alle anderen.
+  const vz = Lage?.requestPermission || Bewegung?.requestPermission || /iP(ad|hone|od)/.test(navigator.userAgent) ? -1 : 1; let ruck = null;
+  const bewegt = e => { const g = e.accelerationIncludingGravity; if (!g || g.x === null || lageT && performance.now() - lageT < 1500) return; ruck = ruck ? [ruck[0] + (g.x - ruck[0]) * .25, ruck[1] + (g.y - ruck[1]) * .25, ruck[2] + (g.z - ruck[2]) * .25] : [g.x, g.y, g.z]; const l = Math.hypot(...ruck); if (l > 3) da(ruck.map(x => vz * x / l)); };
+  // Gelauscht wird, bis es jemand abschaltet. Früher hörte das nach 1,8 Sekunden auf; beim ersten Start lädt das Spiel aber so lange, dass kein Signal durchkam, und das Kippen blieb für immer aus.
+  const horche = an => { if (an === hoert) return; hoert = an; for (const [n, f] of [['deviceorientation', hoere], ['devicemotion', bewegt]]) (an ? addEventListener : removeEventListener)(n, f); };
+  const spaeter = f => { clearTimeout(uhr); uhr = setTimeout(() => { let n = 0; const w = () => { if (N.an || N.finger) return; ++n < 90 ? requestAnimationFrame(w) : f(); }; w(); }, 2500); }; // erst urteilen, wenn die Seite wieder flüssig läuft
   function messe(d) { const c = Math.cos(d * G), s = Math.sin(d * G), x = roh[0] * c - roh[1] * s, y = roh[0] * s + roh[1] * c; return [Math.asin(klemm(-x, -1, 1)) / G, Math.atan2(roh[2], y) / G, y]; }
   // Welche Gerätekante oben ist, sagt die Schwerkraft. iPads melden die Bildschirmdrehung im Querformat teils falsch, darum zählt die Meldung nur, wenn das Gerät fast flach liegt.
   function richte() {
@@ -23,9 +30,9 @@ export function baueNeigung({ wechsel }) { // wechsel(an, grund): Lenkung schalt
         if (recht && stand !== 'granted') { await warte(recht.request(['motion']), 60000); stand = await recht.state('motion'); if (!N.geht) { wechsel(false, 'nein'); return false; } } // nach dem Erlauben lädt Claude die Seite neu
         const frage = Lage.requestPermission ? Lage : Bewegung?.requestPermission ? Bewegung : null; if (frage && await warte(frage.requestPermission(), 60000) !== 'granted') { wechsel(false, 'nein'); return false; }
       } catch { if (recht) { wechsel(false, 'stumm'); return false; } } // ohne Auskunft über das Recht: trotzdem zuhören, dann fragt Claude selbst nach
-      if (!hoert) { hoert = true; addEventListener('deviceorientation', hoere); } clearTimeout(uhr); uhr = setTimeout(() => { if (!N.an) { removeEventListener('deviceorientation', hoere); hoert = false; wechsel(false, 'stumm'); } }, 1800); return true;
+      horche(true); spaeter(() => wechsel(false, 'stumm')); return true;
     },
-    mitFingern(ja) { N.finger = ja; if (ja && N.an) { N.an = false; N.x = N.y = 0; removeEventListener('deviceorientation', hoere); hoert = false; wechsel(false); } },
+    mitFingern(ja) { N.finger = ja; if (ja && N.an) { N.an = false; N.x = N.y = 0; wechsel(false); } if (ja) horche(false); },
     mitte() { neu = true; },
     lies(dt, schwelle = 0) { // liefert die Lenkung von -1 bis 1; schwelle: so viel Ausschlag wird noch ignoriert
       if (!roh) return N; const w = winkel() + (innerWidth > innerHeight ? 'q' : 'h'); if (w !== dreh) { dreh = w; neu = true; }
