@@ -13,6 +13,8 @@ export function baueNeigung({ wechsel }) { // wechsel(an, grund): Lenkung schalt
   const bewegt = e => { const g = e.accelerationIncludingGravity; if (!g || g.x === null || lageT && performance.now() - lageT < 1500) return; ruck = ruck ? [ruck[0] + (g.x - ruck[0]) * .25, ruck[1] + (g.y - ruck[1]) * .25, ruck[2] + (g.z - ruck[2]) * .25] : [g.x, g.y, g.z]; const l = Math.hypot(...ruck); if (l > 3) da(ruck.map(x => vz * x / l)); };
   // Gelauscht wird, bis es jemand abschaltet. Früher hörte das nach 1,8 Sekunden auf; beim ersten Start lädt das Spiel aber so lange, dass kein Signal durchkam, und das Kippen blieb für immer aus.
   const horche = an => { if (an === hoert) return; hoert = an; for (const [n, f] of [['deviceorientation', hoere], ['devicemotion', bewegt]]) (an ? addEventListener : removeEventListener)(n, f); };
+  // Erlaubnis nur einmal gleichzeitig erfragen. iPhone und iPad fragen nach, wenn der Aufruf direkt aus einer Berührung kommt; ist sie schon erteilt, antworten sie sofort und still.
+  let gesagt = false, frage = null, antwort = '', versuch = -1e9; const erlaubnis = () => { if (frage) return frage; const F = Lage?.requestPermission ? Lage : Bewegung?.requestPermission ? Bewegung : null; if (!F) return Promise.resolve(antwort = 'granted'); let p; try { p = Promise.resolve(F.requestPermission()); } catch (e) { p = Promise.reject(e); } frage = p.then(a => { frage = null; return antwort = a; }, e => { frage = null; throw e; }); return frage; };
   const spaeter = f => { clearTimeout(uhr); uhr = setTimeout(() => { let n = 0; const w = () => { if (N.an || N.finger) return; ++n < 90 ? requestAnimationFrame(w) : f(); }; w(); }, 2500); }; // erst urteilen, wenn die Seite wieder flüssig läuft
   function messe(d) { const c = Math.cos(d * G), s = Math.sin(d * G), x = roh[0] * c - roh[1] * s, y = roh[0] * s + roh[1] * c; return [Math.asin(klemm(-x, -1, 1)) / G, Math.atan2(roh[2], y) / G, y]; }
   // Welche Gerätekante oben ist, sagt die Schwerkraft. iPads melden die Bildschirmdrehung im Querformat teils falsch, darum zählt die Meldung nur, wenn das Gerät fast flach liegt.
@@ -28,10 +30,14 @@ export function baueNeigung({ wechsel }) { // wechsel(an, grund): Lenkung schalt
       if (N.finger || N.an || !N.geht) return N.an;
       try {
         if (recht && stand !== 'granted') { await warte(recht.request(['motion']), 60000); stand = await recht.state('motion'); if (!N.geht) { wechsel(false, 'nein'); return false; } } // nach dem Erlauben lädt Claude die Seite neu
-        const frage = Lage.requestPermission ? Lage : Bewegung?.requestPermission ? Bewegung : null; if (frage && await warte(frage.requestPermission(), 60000) !== 'granted') { wechsel(false, 'nein'); return false; }
+        if (await warte(erlaubnis(), 60000) === 'denied') { wechsel(false, 'nein'); return false; }
       } catch { if (recht) { wechsel(false, 'stumm'); return false; } } // ohne Auskunft über das Recht: trotzdem zuhören, dann fragt Claude selbst nach
       horche(true); spaeter(() => wechsel(false, 'stumm')); return true;
     },
+    // Ohne Nachfrage zuhören, sobald das Spiel geladen ist: Wo die Erlaubnis schon da oder nicht nötig ist, geht das Kippen damit von selbst an
+    lausche() { if (recht && stand !== 'granted' || N.finger || !N.geht) return; horche(true); erlaubnis().catch(() => { }); },
+    // Bei jeder Berührung: fehlt das Kippen noch, still nachholen
+    leise() { if (recht || N.finger || N.an || !N.geht || antwort === 'granted' || performance.now() - versuch < 2500) return; versuch = performance.now(); erlaubnis().then(a => { if (a === 'granted') horche(true); else if (!gesagt) { gesagt = true; wechsel(false, 'nein'); } }, () => { }); },
     mitFingern(ja) { N.finger = ja; if (ja && N.an) { N.an = false; N.x = N.y = 0; wechsel(false); } if (ja) horche(false); },
     mitte() { neu = true; },
     lies(dt, schwelle = 0) { // liefert die Lenkung von -1 bis 1; schwelle: so viel Ausschlag wird noch ignoriert

@@ -40,8 +40,8 @@ h1{margin:0;font:500 clamp(60px,14vmin,132px)/.9 Barlow,system-ui,sans-serif;let
 #tafel h2{margin:0;font:500 clamp(38px,7vmin,68px)/1 Barlow,sans-serif;letter-spacing:-.02em}
 dl{margin:16px 0 0;display:grid;gap:9px}dl div{display:grid}dt{font-size:14px;line-height:1.2;color:var(--matt)}dd{margin:0;font-size:clamp(18px,2.7vmin,22px);line-height:1.25}
 
-.spricht #mehr{background:var(--weiss);color:#0a0e12}body:has(#titel:not(.weg)) #mehr{display:none}
-@media(min-width:901px) and (min-height:561px) and (max-height:920px){#knoepfe{grid-template-columns:50px 50px;column-gap:15px}}
+body:has(#titel:not(.weg)) #mehr{display:none}
+@media(min-width:901px) and (min-height:561px) and (max-height:920px){}
 
 #stick{position:absolute;width:clamp(148px,23vmin,196px);aspect-ratio:1;border-radius:50%;background:#0a0e1266;border:1.5px solid #ffffff66;touch-action:none}
 #stick{left:calc(var(--rl) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6))}#stick::before{content:"";position:absolute;inset:26%;border:1px solid #ffffff30;border-radius:50%}
@@ -51,7 +51,7 @@ dl{margin:16px 0 0;display:grid;gap:9px}dl div{display:grid}dt{font-size:14px;li
 #schub i{position:absolute;left:6px;right:6px;bottom:6px;height:38px;border-radius:9px;background:#e9eef2;box-shadow:0 2px 12px #0009}#schub i::after{content:"";position:absolute;left:24%;right:24%;top:50%;height:2px;margin-top:-1px;background:#0a0e1280}#schub span{display:block;margin-top:5px;font-size:15px}
 #sprung{position:absolute;right:calc(var(--rr) + calc(var(--g)*1.6 + 94px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 26px));width:clamp(112px,16vmin,136px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-width:1.5px;border-color:#ffffff66}
 #sprung svg{width:32%;margin-bottom:4px}#sprung span{font-size:16px;font-weight:600}#sprung b{font-weight:400;font-size:14px;color:var(--matt)}#sprung.ruft{background:var(--weiss);color:#0a0e12;border-color:#fff}#sprung.ruft b{color:#46525b}
-#knoepfe{position:absolute;right:calc(var(--rr) + calc(var(--g)*1.6));top:calc(var(--ro) + calc(var(--g) + 104px));display:grid;gap:9px}#knoepfe button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center}#knoepfe svg{width:31px}.rat #raetsel{background:var(--weiss);color:#0a0e12}
+#knoepfe{position:absolute;right:calc(var(--rr) + calc(var(--g)*1.6));top:calc(var(--ro) + calc(var(--g) + 104px));display:grid;gap:9px}#knoepfe button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center}#knoepfe svg{width:31px}
 body:not(.fliegt):not(.steigt) :is(#ansicht,#karteknopf),body:not(.fliegt) #raetsel{display:none}
 
 @media(max-width:560px){.check #knoepfe{top:calc(var(--ro) + 58%)}}
@@ -64,7 +64,7 @@ dialog h2{margin:0 0 12px;font-size:32px;font-weight:500;line-height:1.1}dialog 
 #fehler{position:absolute;inset:0;display:grid;place-items:center;background:#05070a;padding:32px;text-align:center;font-size:20px}
 
 @media(max-width:620px){#tafel dl{display:none}#sprung{width:100px}#sprung span{font-size:14px}#knoepfe button{width:44px;height:44px}}
-@media(max-height:560px){#tafel{top:calc(var(--ro) + calc(var(--g) + 88px))}#tafel dl{display:none}#knoepfe{grid-template-columns:1fr 1fr;top:calc(var(--ro) + calc(var(--g) + 86px))}#knoepfe button{width:44px;height:44px}#schub div{height:120px}#sprung{width:100px}#sprung span{font-size:14px}}
+@media(max-height:560px){#tafel{top:calc(var(--ro) + calc(var(--g) + 88px))}#tafel dl{display:none}#knoepfe{top:calc(var(--ro) + calc(var(--g) + 86px))}#knoepfe button{width:44px;height:44px}#schub div{height:120px}#sprung{width:100px}#sprung span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 
 .landet #tafel :is(dt,dd,h2){color:#fff;text-shadow:0 0 6px #000c,0 1px 3px #000c}
@@ -109,7 +109,6 @@ body.steigt:not(.check) #ueberspringen{display:none}body.steigt.heim #uebersprin
 
 @media(max-width:620px){#kanone,#rakete{width:62px;height:62px;right:calc(var(--rr) + calc(var(--g)*1.6 + 94px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 142px))}#rakete{right:calc(var(--rr) + calc(var(--g)*1.6 + 170px))}body:not(.einsatz) :is(#kanone,#rakete) span{display:none}body:not(.einsatz) :is(#kanone,#rakete) svg{width:56%;margin:0}:root{--v:100px}#hud{left:auto;right:calc(var(--rr) + calc(var(--g)*1.6));transform:none;top:calc(var(--ro) + calc(var(--g)*1.4 + 54px));width:150px}.einsatz #tafel{max-width:52vw}.einsatz #knoepfe{top:calc(var(--ro) + calc(var(--g) + 124px))}#reiter button{padding:0 12px;font-size:16px}#seite .zeile{gap:10px;padding:10px 11px}#seite .zeile .stern{width:18px}#seite .zeile img{width:40px}}
 @media(max-height:620px){.einsatz #rakete{width:80px;height:80px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 34px));right:calc(var(--rr) + calc(var(--g)*1.6 + 206px));font-size:14px}.einsatz #tafel dd{font-size:16px}:root{--v:100px}#kanone,#rakete{width:64px;height:64px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 138px))}#rakete{right:calc(var(--rr) + calc(var(--g)*1.6 + 186px))}#notruf{top:calc(var(--ro) + calc(var(--g) + 92px))}}
-@media(max-height:560px){.einsatz #knoepfe{grid-template-columns:1fr}}
 @media(min-width:621px) and (max-width:900px){#rakete{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 26px + var(--v) + 16px));right:calc(var(--rr) + calc(var(--g)*1.6 + 192px + (var(--v) - 88px)/2))}}
 @media(max-width:620px){#notruf{top:calc(var(--ro) + calc(var(--g) + 156px))}}
 
@@ -132,9 +131,9 @@ body.steigt:not(.check) #ueberspringen{display:none}body.steigt.heim #uebersprin
 #drohne.ruft,#sonde.ruft,#rover.ruft{background:var(--weiss);color:#0a0e12;animation:heller 1.1s infinite}
 #rollen{position:absolute;display:grid;gap:7px;right:calc(var(--rr) + calc(var(--g)*1.6 + 94px + var(--v) + 2px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 130px));width:112px}#rollen button{height:44px;border-radius:99px;font-size:16px;font-weight:600}#rollen [aria-pressed=true]{background:var(--gruen);color:#07130d;border-color:var(--gruen)}
 body:not(.einsatz):not(.waffen) #rollen,.ueber #rollen,.springt #rollen,.ohnedrohnen #rollen{display:none}
-#sonde,#naeher,#rover,#tun,#hupf{position:absolute;right:calc(var(--rr) + calc(var(--g)*1.6 + 94px));width:var(--v);height:52px;border-radius:99px;font-weight:600}
-#sonde{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 26px + var(--v) + 74px))}#naeher{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 26px + var(--v) + 136px))}#rover{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 136px))}.landet:not(.rover) #rover{height:56px;font-size:19px}
-.ueber :is(#sonde,#naeher,#rover,#tun,#hupf),.springt :is(#sonde,#naeher),.landet #naeher,.start :is(#sonde,#rover),.waffen #sonde{display:none}.reise #sonde{opacity:.3}
+#sonde,#erkunden,#naeher,#rover,#tun,#hupf{position:absolute;right:calc(var(--rr) + calc(var(--g)*1.6 + 94px));width:var(--v);height:52px;border-radius:99px;font-weight:600}
+#sonde,#erkunden{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 26px + var(--v) + 74px))}#naeher{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 26px + var(--v) + 136px))}#rover{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 136px))}.landet:not(.rover) #rover{height:56px;font-size:19px}
+.ueber :is(#sonde,#erkunden,#naeher,#rover,#tun,#hupf),.springt :is(#sonde,#erkunden,#naeher),.landet :is(#naeher,#erkunden),.start :is(#sonde,#erkunden,#rover),.waffen :is(#sonde,#erkunden),:is(.sonde,.gang) #erkunden{display:none}.reise :is(#sonde,#erkunden){opacity:.3}
 .sonde :is(#naeher,#leiste,#sprung,#landen,#raetsel,#logknopf,#karteknopf,#rueckknopf,#schub,#kanone,#rakete,#eltern),.rover :is(#schub,#landen,#karteknopf){display:none!important}
 .sonde #sonde{right:calc(var(--rr) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 12px));width:auto;padding:0 26px;height:56px}
 .rover #rover{right:calc(var(--rr) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 12px));height:52px;width:auto;padding:0 24px}.rover #tun{right:calc(var(--rr) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 78px));height:72px;width:auto;min-width:176px;padding:0 28px;font-size:21px;background:var(--weiss);color:#0a0e12;border:0}.rover #hupf{right:calc(var(--rr) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 164px));height:60px;width:auto;padding:0 26px;font-size:18px;touch-action:none}
@@ -143,9 +142,9 @@ body:not(.einsatz):not(.waffen) #rollen,.ueber #rollen,.springt #rollen,.ohnedro
 #seite .fundliste{display:grid;gap:8px;margin:0 0 9px;padding-left:14px}#seite .fundliste[hidden]{display:none}#seite .fundliste button{display:grid;gap:3px;text-align:left;padding:12px 16px;border-radius:14px;background:#ffffff0d;font-weight:400}#seite .fundliste b{font-size:18px;font-weight:600}#seite .fundliste span{color:var(--matt);font-size:16px;line-height:1.35}
 @media(min-width:621px) and (max-width:900px){.waffen:not(.einsatz) #drohne{right:calc(var(--rr) + calc(var(--g)*1.6 + 94px + var(--v) + 14px))}}
 @media(max-width:620px){#drohne{width:62px;height:62px;right:auto;left:calc(var(--rl) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6 + clamp(148px,23vmin,196px) + 14px))}#drohne span{display:none}#drohne svg{width:58%;margin:0}#rollen{right:auto;left:calc(var(--rl) + calc(var(--g)*1.6 + 74px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + clamp(148px,23vmin,196px) + 23px));width:auto;grid-template-columns:repeat(3,auto)}#rollen button{padding:0 12px;font-size:15px}#sonde{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 26px + 100px + 74px))}:is(.sonde,.rover) #tafel dl{display:grid;gap:5px;margin-top:8px}:is(.sonde,.rover) #tafel{max-width:60vw}#reiter{gap:0;padding:10px 6px}#reiter button{padding:0 9px;font-size:15px}.rover #tun{min-width:150px;height:62px;font-size:19px}}
-@media(max-height:560px){#drohne{width:64px;height:64px;font-size:13px;right:calc(var(--rr) + calc(var(--g)*1.6 + 300px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 34px))}#drohne span{display:none}#drohne svg{width:58%;margin:0}body:not(.einsatz) #drohne{right:calc(var(--rr) + calc(var(--g)*1.6 + 362px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 38px))}#rollen{right:calc(var(--rr) + calc(var(--g)*1.6 + 280px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 108px));gap:4px;width:104px}#rollen button{height:44px;font-size:15px}#sonde{right:calc(var(--rr) + calc(var(--g)*1.6 + 206px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 104px))}.landet:not(.rover) #rover{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 134px));height:48px}:is(.sonde,.rover) #tafel dl{display:grid;gap:3px;margin-top:6px}:is(.sonde,.rover) #tafel dd{font-size:16px}.rover #tun{height:56px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 74px))}.rover #hupf{height:48px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 138px))}}
+@media(max-height:560px){#drohne{width:64px;height:64px;font-size:13px;right:calc(var(--rr) + calc(var(--g)*1.6 + 300px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 34px))}#drohne span{display:none}#drohne svg{width:58%;margin:0}body:not(.einsatz) #drohne{right:calc(var(--rr) + calc(var(--g)*1.6 + 362px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 38px))}#rollen{right:calc(var(--rr) + calc(var(--g)*1.6 + 280px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 108px));gap:4px;width:104px}#rollen button{height:44px;font-size:15px}#sonde,#erkunden{right:calc(var(--rr) + calc(var(--g)*1.6 + 206px));bottom:calc(var(--ru) + calc(var(--g)*1.6 + 104px))}.landet:not(.rover) #rover{bottom:calc(var(--ru) + calc(var(--g)*1.6 + 134px));height:48px}:is(.sonde,.rover) #tafel dl{display:grid;gap:3px;margin-top:6px}:is(.sonde,.rover) #tafel dd{font-size:16px}.rover #tun{height:56px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 74px))}.rover #hupf{height:48px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 138px))}}
 
-@media(max-width:620px){body:not(.sonde) #sonde{right:auto;left:calc(var(--rl) + calc(var(--g)*1.6));width:138px;height:48px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 154px))}#rollen{left:calc(var(--rl) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6 + clamp(148px,23vmin,196px) + 104px))}.rover #hupf{height:50px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 150px))}#sucher{inset:26% 24% 46%}}
+@media(max-width:620px){body:not(.sonde) :is(#sonde,#erkunden){right:auto;left:calc(var(--rl) + calc(var(--g)*1.6));width:138px;height:48px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 154px))}#rollen{left:calc(var(--rl) + calc(var(--g)*1.6));bottom:calc(var(--ru) + calc(var(--g)*1.6 + clamp(148px,23vmin,196px) + 104px))}.rover #hupf{height:50px;bottom:calc(var(--ru) + calc(var(--g)*1.6 + 150px))}#sucher{inset:26% 24% 46%}}
 @media(max-height:560px){#rollen{right:auto;left:calc(var(--rl) + calc(var(--g)*1.6 + 162px));bottom:calc(var(--ru) + calc(var(--g)*1.6))}#sucher{inset:44% 25% 12%}}
 
 /* tiefe Umlaufbahn */
@@ -169,9 +168,9 @@ body:not(.einsatz):not(.waffen) #rollen,.ueber #rollen,.springt #rollen,.ohnedro
 kbd,[data-taste]:not(#leiste *)::after,#leiste [data-taste]::before{box-sizing:border-box;position:absolute;z-index:2;min-width:22px;height:21px;padding:0 5px;border:1px solid #ffffff8c;border-bottom-width:3px;border-radius:5px;background:#12181eee;color:#fff;font:600 13px/17px Barlow,system-ui,sans-serif;letter-spacing:0;text-align:center;white-space:nowrap;text-shadow:none;pointer-events:none;transition:background .1s,color .1s}
 [data-taste]:not(#leiste *)::after,#leiste [data-taste]::before{content:attr(data-taste)}
 @supports (content:"a" / ""){[data-taste]:not(#leiste *)::after,#leiste [data-taste]::before{content:attr(data-taste) / ""}}
-:is(#los,#direktlos,#mehr,#knoepfe button,#rollen button,#reiter button,#bknoepfe button,#zu)[data-taste]{position:relative}
+:is(#los,#direktlos,#knoepfe button,#menue button,#rollen button,#reiter button,#bknoepfe button,#zu)[data-taste]{position:relative}
 [data-taste]:not(#leiste *)::after{left:14px;top:-10px}
-:is(#knoepfe button,#mehr)[data-taste]::after{left:-9px;top:auto;bottom:-3px}
+#knoepfe button[data-taste]::after{left:-9px;top:auto;bottom:-3px}#menue button[data-taste]::after{left:auto;right:10px;top:50%;margin-top:-11px}
 :is(#sprung,#kanone,#rakete,#drohne)[data-taste]::after{left:3%;top:3%}
 #konsole [data-taste]::after{left:6px;top:6px}
 #los[data-taste]::after{left:22px}
@@ -238,10 +237,14 @@ html.app dialog{max-height:calc(100% - 32px - var(--ro) - var(--ru))}
 html.app #hud{max-width:calc(100vw - 2*max(var(--rl),var(--rr)) - 420px)}
 .nurapp,html.app .nurclaude{display:none}html.app .nurapp{display:block}
 #titel #offline{margin:10px 0 0;font-size:15px;color:var(--matt)}
-#kippan{display:none;position:absolute;z-index:4;left:50%;top:calc(var(--ro) + calc(var(--g)*1.4 + 104px));transform:translateX(-50%);min-height:48px;padding:0 22px;border-radius:99px;font-weight:600}.fliegt #kippan:not([hidden]),.landet #kippan:not([hidden]){display:block}:is(.ueber,.springt,.film,.kippen) #kippan{display:none!important}
 /* Vor- und Abspann: Balken oben und unten, Schrift unten links, alle Bedienelemente sind weg */
 #film{position:absolute;inset:0;z-index:6}#film[hidden]{display:none}#film>i{position:absolute;left:0;right:0;height:9%;background:#000;animation:balken .5s ease-out both}#film>i:first-child{top:0;transform-origin:top}#film>i:nth-child(2){bottom:0;transform-origin:bottom}@keyframes balken{from{transform:scaleY(0)}}
 #filmtext{position:absolute;left:calc(var(--rl) + clamp(20px,5vw,64px));right:calc(var(--rr) + 190px);bottom:calc(9% + clamp(14px,4vh,40px));max-width:34em;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s;text-shadow:0 0 14px #000,0 1px 4px #000;pointer-events:none}#filmtext.da{opacity:1;transform:none}#filmtext h2{margin:0;font-size:clamp(28px,5.4vmin,52px);font-weight:600;line-height:1.1}#filmtext p{margin:8px 0 0;font-size:clamp(16px,2.5vmin,22px);color:#e6ebf0}#filmtext.schlecht h2{color:#ffb08a}
 #filmweg{position:absolute;right:calc(var(--rr) + clamp(14px,3vw,34px));bottom:calc(var(--ru) + max(1.2%,8px));min-height:44px;padding:0 20px;border-radius:99px;font-size:16px;background:#12161bd0}
 body.film>:not(#bild):not(#film):not(#funkbild):not(dialog):not(script){opacity:0!important;pointer-events:none!important}
 body.film #funkbild{left:auto;right:calc(var(--rr) + clamp(14px,3vw,34px));top:calc(9% + 18px)}
+/* Menü für alles, was man selten braucht. Rechts bleiben nur Missionen, Übersicht und das Menü */
+#menue{position:absolute;z-index:5;display:grid;gap:4px;padding:8px;border:1px solid var(--linie);border-radius:18px;background:#0a0e12;max-height:calc(100% - 24px);overflow:auto}#menue button{display:flex;align-items:center;gap:14px;min-width:236px;min-height:50px;padding:0 48px 0 14px;border:0;border-radius:12px;background:none;font-size:17px;text-align:left}#menue button:active{background:#ffffff30}#menue svg{width:28px;flex:none}#menue [aria-pressed=true]{background:#ffffff1c}
+#raetsel .an,.rat #raetsel .aus{display:none}.rat #raetsel .an{display:inline}#menuknopf[aria-expanded=true]{background:var(--weiss);color:#0a0e12}.menuauf #knoepfe{opacity:1}:is(.springt,.film) #menue{display:none}
+/* Drohne, Aussteigen und Näher ran liegen gebündelt hinter Erkunden */
+.bund :is(#sonde,#gang),.bund:not(.tief) #naeher{opacity:0;pointer-events:none}#erkunden.ruft{background:var(--weiss);color:#0a0e12;animation:heller 1.1s infinite}#kippstand{color:var(--matt)}#kippstand:empty{display:none}

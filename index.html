@@ -26,7 +26,6 @@
 <div id="marken"></div>
 <p id="tonhinweis" hidden>Ton ist angehalten. Tippe einmal aufs Bild.</p>
 <p id="kipphinweis" role="status" hidden></p>
-<button id="kippan" hidden>Kippen einschalten</button>
 <div id="ich" hidden><b>Hier bist du</b></div>
 <div id="kartenfuss"><div id="massstab" aria-hidden="true"><i></i><span></span></div><p id="strecke"></p><button id="innen">Innere Planeten</button></div>
 <div id="konsole"><button aria-label="Strom einschalten"></button><button aria-label="Luke schließen"></button><button aria-label="Treibstoffpumpen gedrückt halten"></button><button aria-label="Haltearme lösen"></button></div>
@@ -79,13 +78,17 @@
 <div id="knoepfe">
   <button id="logknopf" aria-label="Missionen und Logbuch"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" d="M24 6l15 5v12c0 9-6 15-15 19C15 38 9 32 9 23V11Z"/><path fill="currentColor" d="M24 14.5l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1-4.5-4.2 6.1-.8Z"/></svg></button>
   <button id="karteknopf" aria-label="Übersicht des Sonnensystems" aria-pressed="false"></button>
-  <button id="rueckknopf" aria-label="Zurückschauen" aria-pressed="false"></button>
-  <button id="ansicht" aria-label="Ansicht wechseln"></button>
-  <button id="mehr" aria-label="Erzählen oder wiederholen"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" d="M11 9h26a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H24l-9 8v-8h-4a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z"/><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M15 17.500h18M15 25h11"/></svg></button>
-  <button id="raetsel" aria-label="Quizfrage"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" d="M16.5 18c0-10 15-10 15 0 0 6.5-7.5 6-7.5 12.5"/><circle cx="24" cy="37.5" r="2.5" fill="currentColor"/></svg></button>
-  <button id="laut" aria-label="Ton aus oder an"></button>
-  <button id="eltern" aria-label="Hinweise und Quellen"><svg viewBox="0 0 48 48"><circle cx="24" cy="13.5" r="2.5" fill="currentColor"/><path d="M24 21v15" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></button>
+  <button id="menuknopf" aria-label="Menü" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M12 16h24M12 24h24M12 32h24"/></svg></button>
 </div>
+<div id="menue" hidden>
+  <button id="ansicht"></button>
+  <button id="rueckknopf" aria-pressed="false"></button>
+  <button id="mehr"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" d="M11 9h26a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H24l-9 8v-8h-4a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z"/><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M15 17.500h18M15 25h11"/></svg><span>Erzählen</span></button>
+  <button id="raetsel"><svg viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" d="M16.5 18c0-10 15-10 15 0 0 6.5-7.5 6-7.5 12.5"/><circle cx="24" cy="37.5" r="2.5" fill="currentColor"/></svg><span class="aus">Quizfrage</span><span class="an">Quiz beenden</span></button>
+  <button id="laut"></button>
+  <button id="eltern"><svg viewBox="0 0 48 48"><circle cx="24" cy="13.5" r="2.5" fill="currentColor"/><path d="M24 21v15" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg><span>Hinweise</span></button>
+</div>
+<button id="erkunden" hidden aria-expanded="false">Erkunden</button>
 
 <dialog id="logbuch" aria-label="Logbuch">
   <div id="reiter" tabindex="-1"><button data-s="missionen">Missionen</button><button data-s="werkstatt">Werkstatt</button><button data-s="funde">Funde</button><button data-s="fremde">Fremde</button><button data-s="rang">Logbuch</button><button id="lzu" aria-label="Schließen"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m14 14 20 20m0-20-20 20"/></svg></button></div>
@@ -99,8 +102,9 @@
   <h2>Hinweise</h2>
   <p>Oben ein Ziel antippen und den Schubhebel rechts hochschieben: Das Schiff dreht sich von allein zum Ziel und fliegt hin. Dauert die Reise bei vollem Schub länger als zwei Minuten, erscheint der Knopf für den Raumsprung. Wer links lenkt, übernimmt die Steuerung. Ganz oben am Hebel zündet der Nachbrenner.</p>
   <p>Am iPad und am Handy lenkt das Kippen: wie ein Lenkrad nach links und rechts, nach vorn geht es runter, zu dir geht es hoch. Rechts liegt das Gas, links die Bremse. Wer das Gas loslässt, behält das Tempo, ganz oben zündet der Nachbrenner, solange der Daumen drückt. Bei der Landung bremst die Bremse. Fühlt sich die Mitte falsch an, das Gerät bequem halten und auf Mitte tippen. Damit das Bild beim Kippen nicht umspringt, hilft die Ausrichtungssperre im Kontrollzentrum.</p>
+  <p id="kippstand" role="status"></p>
   <button id="kippwahl" hidden>Mit den Pfeilen lenken</button>
-  <p>Ohne Kippen lenken links die vier Pfeile oder der Knopf in der Mitte. Ziehen im Bild dreht den Blick rundum, der gebogene Pfeil schaut nach hinten. Zwei Finger zoomen, beim Fliegen in der Außenansicht genauso wie in der Übersicht. Dabei ändert sich immer das ganze Bild: Schiff und Planeten werden gemeinsam kleiner oder größer. An der Maus geht es mit dem Rad. Die Sprechblase erzählt weiter oder wiederholt den letzten Satz.</p>
+  <p>Ohne Kippen lenken links die vier Pfeile oder der Knopf in der Mitte. Ziehen im Bild dreht den Blick rundum, im Menü rechts geht es auch mit Nach hinten schauen. Zwei Finger zoomen, beim Fliegen in der Außenansicht genauso wie in der Übersicht. Dabei ändert sich immer das ganze Bild: Schiff und Planeten werden gemeinsam kleiner oder größer. An der Maus geht es mit dem Rad. Erzählen im Menü spricht weiter oder wiederholt den letzten Satz.</p>
   <p>Die Taste mit den Umlaufbahnen zeigt das ganze Sonnensystem und den Standort des Schiffs. Alle Abstände haben dort denselben Maßstab, unter jedem Namen steht die Flugzeit bei vollem Schub. Die Planeten sind in so einer großen Karte nur Punkte. Der Knopf Innere Planeten holt die Umgebung der Sonne heran, mit zwei Fingern zoomst du bis zu einem einzelnen Planeten und verschiebst die Karte, ein Finger dreht sie, ein Tipp wählt ein Ziel.</p>
   <p class="nurclaude">Der Fortschritt sichert sich von selbst, solange du in Claude angemeldet bist: Missionen, Sterne, Ausbauten, Funde, Pilot und der letzte Ort. Er ist privat an deinem Konto gespeichert. Löschen geht im Logbuch.</p>
   <p class="nurapp">Der Fortschritt sichert sich von selbst auf diesem Gerät: Missionen, Sterne, Ausbauten, Funde, Pilot und der letzte Ort. Die App braucht kein Internet. Löschen geht im Logbuch.</p>
@@ -108,11 +112,11 @@
   <p>Die Missionen erzählen eine Geschichte in sechs Kapiteln. Der gewählte Pilot spricht unterwegs mit. Im Logbuch lässt sich jedes begonnene Kapitel noch einmal anhören.</p>
   <p>Ganz rechts in der Leiste führt ein Raumsprung ins Triga-System. Es ist frei erfunden: die Sonnen Alba und Fero, Liora als Heimat der Rebellen, der Ringplanet Orun, die Schmiedewelt Karn, das Schwarze Loch Nox und die Kampfstation Sternfessel mit einem gefangenen Stern. Dort wehrt sich der Freibund gegen das Eiserne Imperium. Davon erzählen vier Missionen in einem Sonderkapitel, das von Anfang an offen ist. Zurück geht es an derselben Stelle über den Knopf Sonnensystem.</p>
   <p>Nahe am Schwarzen Loch Nox zieht ein starker Sog. Mit Kapsel retten beginnt dort eine gefährliche Rettung: Hol die Kapsel und entkomme mit vollem Schub. Links stehen der Sog, der nötige Schub und wie viel schneller die Zeit zu Hause vergeht. Wer hineinfällt, kommt in unserer Geschichte an einem anderen Ort wieder heraus.</p>
-  <p>Mit Aussteigen beginnt an jedem Himmelskörper außer der Sonne ein Weltraumspaziergang. Die Pfeile lassen den Piloten nach oben, unten, links und rechts schweben, der Schubhebel nach vorn. In Reparatur-Missionen schaut er immer zum nächsten Ziel, am Ziel bremst er von selbst. Zum Schrauben, Ziehen und Einsetzen den hellen Knopf gedrückt halten. Die Luft wird knapp, geht aber nie ganz aus.</p>
+  <p>Erkunden öffnet an einem Himmelskörper drei Möglichkeiten: Drohne, Näher ran und Aussteigen. Mit Aussteigen beginnt an jedem Himmelskörper außer der Sonne ein Weltraumspaziergang. Die Pfeile lassen den Piloten nach oben, unten, links und rechts schweben, der Schubhebel nach vorn. In Reparatur-Missionen schaut er immer zum nächsten Ziel, am Ziel bremst er von selbst. Zum Schrauben, Ziehen und Einsetzen den hellen Knopf gedrückt halten. Die Luft wird knapp, geht aber nie ganz aus.</p>
   <p>Die Begleitdrohnen starten in Missionen mit der Taste Drohnen. Sie greifen an, schützen das Schiff oder sammeln Kapseln ein, danach laden sie an Bord wieder auf. An jedem Himmelskörper gibt es außerdem eine Erkundungsdrohne mit drei Punkten zum Entdecken.</p>
   <p>Nach der Landung lässt sich ein Rover aussetzen, außer auf der Erde. Pfeil nach oben fährt vorwärts, die hellen Lichtsäulen zeigen Funde. Der Rover bleibt dort und wartet auf den nächsten Besuch. Was er findet, ist echten Entdeckungen nachempfunden.</p>
   <p>Landen geht auf Erde, Merkur, Venus, Mond, Mars, Io, Europa, Titan, Pluto, dem Asteroiden und dem Kometen. Die Landschaften sind nachempfunden, keine echten Aufnahmen.</p>
-  <p>Ein Tipp auf den Planeten erzählt weiter. Die Fragezeichen-Taste stellt eine Quizfrage, die Antwort ist ein Ziel in der Leiste.</p>
+  <p>Ein Tipp auf den Planeten erzählt weiter. Quizfrage im Menü stellt eine Frage, die Antwort ist ein Ziel in der Leiste.</p>
   <p>Die Messwerte sind echt und gerundet. Die Abstände zur Sonne stimmen im Verhältnis zueinander: Bis zum Neptun ist es dreißigmal so weit wie bis zur Erde. Auch die Größen der Planeten und Monde stimmen untereinander: Neben den Jupiter passen elf Erden in einer Reihe. Im Verhältnis zu den Abständen sind sie alle vergrößert, sonst wären sie unterwegs nur Lichtpunkte. Auch die Monde kreisen deshalb etwas weiter draußen. Nur die Sonne ist hier kleiner als in Wirklichkeit: Neben sie passen hundertneun Erden in einer Reihe. Mit Näher ran fliegt das Schiff dicht über den Himmelskörper hinweg. Der Raumanzug ist dem echten Anzug nachgebaut, mit dem Menschen an der Raumstation arbeiten. Raumschiff, Raumsprung, Drohnen, Piloten, fremde Völker, das Triga-System und die Missionen sind erfunden.</p>
   <p>Kein Ton? Am iPad das Kontrollzentrum öffnen, den Stummmodus ausschalten und die Lautstärke hochstellen. Ein laufendes Sprachgespräch oder ein Anruf kann den Ton blockieren.</p>
   <button id="tontest">Ton testen</button>

@@ -41,7 +41,7 @@ export const PAKETE = {
   reihe_38: 'rv_venus_4 57261 rv_pluto_1 51117 rv_pluto_2 37677 rv_pluto_3 53997 rv_pluto_4 41709 rv_io_1 39405 rv_io_2 43629 rv_io_3 44589 rv_io_4 64941',
   reihe_39: 'rv_europa_1 47277 rv_europa_2 37101 rv_europa_3 44013 rv_europa_4 49005 rv_titan_1 41133 rv_titan_2 46125 rv_titan_3 40557 rv_titan_4 58413 rv_asteroiden_1 44397',
   reihe_40: 'rv_asteroiden_2 49773 rv_asteroiden_3 37101 rv_asteroiden_4 51309 rv_komet_1 46701 rv_komet_2 41709 rv_komet_3 44397 rv_komet_4 52845 d_tipp 37485 d_angriff 22701 d_schutz 35181 d_sammeln 30573',
-  reihe_41: 'd_kapsel 39597 so_tipp 41517 so_start 34797 so_fertig 33261 so_heim 18861 ro_tipp 35373 ro_start 46701 ro_da 21741 ro_vier 30381 ro_fertig 29229 ro_bleibt 37293 ro_wieder 32109 ro_krallen 41133',
+  reihe_41: 'd_kapsel 39597 so_tipp 50925 so_start 34797 so_fertig 33261 so_heim 18861 ro_tipp 35373 ro_start 46701 ro_da 21741 ro_vier 30381 ro_fertig 29229 ro_bleibt 37293 ro_wieder 32109 ro_krallen 41133',
   reihe_42: 'ro_weit 27693 ro_teufel 46125 m11_1 64941 m11_2 26349 m11_3 29229 m11_4 31533 m11_ok 36909 m12_1 54381 m12_2 32493 m12_3 22893 m12_ok 43437',
   reihe_43: 'm13_1 51117 m13_2 37101 m13_3 23277 m13_ok 44973 kap_1 68589 kap_2 58029 kap_3 59949 kap_4 52845',
   reihe_44: 'kap_5 79533 kap_6 50541 kap_ende 31725 kap_8 83373 m18_1 65517 m18_2 34029 m18_3 30189 m18_4 25965 m18_ok 45357',

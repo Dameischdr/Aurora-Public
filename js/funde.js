@@ -48,7 +48,7 @@ Object.assign(TEXTE, {
   d_schutz: 'Schutz. Die Drohnen fangen Schüsse ab und laden den Schutzschild auf.',
   d_sammeln: 'Sammeln. Die Drohnen holen alles, was im All treibt.',
   d_kapsel: 'Deine Drohnen können auch Kapseln holen. Tippe auf Drohnen und dann auf Sammeln.',
-  so_tipp: 'Möchtest du näher heran? Tippe auf Drohne. Sie erkundet diesen Ort für uns.',
+  so_tipp: 'Möchtest du näher heran? Tippe auf Erkunden und dann auf Drohne. Sie erkundet diesen Ort für uns.',
   so_start: 'Die Erkundungsdrohne ist unterwegs. Lenke sie zu den leuchtenden Punkten.',
   so_fertig: 'Du hast hier alles erkundet. Dafür bekommst du einen Stern.',
   so_heim: 'Die Drohne kommt zurück an Bord.',
