@@ -104,7 +104,7 @@ export function baueKampf(szene, raum, env, tex, ton) {
   const spaeter = [], wracks = []; let zeit = 0; const kq = V(), kp = V();
   const K = {
     // Schwierigkeit: s = 0 am Anfang, 1 bei der letzten Mission. Angreifer halten mehr aus, schießen öfter, schneller und genauer
-    hart: {}, schwer(s) { Object.assign(this.hart, { s, hp: .85 + .75 * s, takt: 1.05 - .42 * s, v: 19 + 11 * s, streu: .042 - .022 * s, zielen: (5.5 - 1.8 * s) * .01745, tempo: .94 + .26 * s }); },
+    hart: {}, schwer(s) { Object.assign(this.hart, { s, hp: .85 + .75 * s, takt: 1.05 - .42 * s, v: 19 + 11 * s, streu: .042 - .022 * s, zielen: (10 - 2.5 * s) * .01745, tempo: .94 + .26 * s }); },
     // Abstand eines Punktes zur Außenhaut; kq ist danach die Mitte des nächsten Rumpfteils
     abstand(d, p) { if (!d.kug) { this.ort(d, kq); return kq.distanceTo(p) - d.r; } let w = 1e9, z = null; for (const k of d.kug) { const l = kp.set(k[0], k[1], k[2]).applyQuaternion(d.m.quaternion).add(d.p).distanceTo(p) - k[3]; if (l < w) { w = l; z = k; } } kq.set(z[0], z[1], z[2]).applyQuaternion(d.m.quaternion).add(d.p); return w; },
     g, funken, dinge, ART, schild, modelle: X => mod.dazu(X), bau: t => mod.bau(t), hat: t => mod.hat(t), an: false, ziel: null, planet: null, meldung: null, geschosse: 1,
@@ -136,7 +136,7 @@ export function baueKampf(szene, raum, env, tex, ton) {
       const s0 = stufe > 1 ? [-.076, .076] : [K.geschosse *= -1].map(x => x * .076); for (const s of s0) { a.set(s, .008, -.24).applyQuaternion(lage).add(pos).sub(g.position); b.copy(vor); const z = this.ziel; if (z) { this.ort(z, c); const l = c.distanceTo(a); c.addScaledVector(z.v, l / 95).sub(a).normalize(); if (Math.acos(Math.min(1, c.dot(vor))) < this.zielKegel(l, z)) b.copy(c); } schuss(meine, a, b.multiplyScalar(95), 1.7); funken.neu(a, flugv.copy(vor).multiplyScalar(S0), [.5, 1.5, 2.2], .16, .09, 0, 1.2); } ton.spiel('schuss');
     },
     // So genau muss man selbst zielen: auf den Rahmen im Bild, bei großen oder nahen Zielen mit mehr Spielraum
-    zielKegel(l, d) { return this.hart.zielen + Math.min(.2, d.r * .8 / Math.max(2, l)) + (this.nachhilfe || 0) * .045; },
+    zielKegel(l, d) { return this.hart.zielen + Math.min(.25, d.r * 1.2 / Math.max(2, l)) + (this.nachhilfe || 0) * .045; },
     imVisier(pos, vor) { const z = this.ziel; if (!z) return false; this.ort(z, c).add(g.position).sub(pos); const l = c.length(); c.addScaledVector(z.v, l / 95).normalize(); return Math.acos(Math.min(1, c.dot(vor))) < this.zielKegel(l, z); },
     rakete(pos, lage, seite, ziel) { const x = raketen.find(x => x.t <= 0); if (!x) return false; x.p.copy(a.set(seite * .16, -.05, .02).applyQuaternion(lage)).add(pos).sub(g.position); x.v.set(seite * 2.2, -1.4, -16).applyQuaternion(lage); x.m.scale.setScalar(.55); x.t = 7; x.r = 0; x.ziel = ziel || this.ziel; x.m.visible = true; ton.spiel('rakete'); return true; },
     // Ziel, das der Flugrichtung am nächsten liegt, sonst das nächste überhaupt
@@ -183,7 +183,7 @@ export function baueKampf(szene, raum, env, tex, ton) {
     _schuesse(dt, S) { const SZ = this.schuetzlinge(S); let sz;
       for (const B of [meine, helf, ihre]) { B.l.forEach((s, i) => { if (s.t <= 0) { B.im.setMatrixAt(i, E); return; } s.t -= dt; a.copy(s.p); s.p.addScaledVector(s.v, dt); b.copy(s.p).sub(a); const L = b.length() || 1; b.divideScalar(L);
           const trifft = (m, r) => { c.copy(m).sub(a); const k = klemm(c.dot(b), 0, L); return c.addScaledVector(b, -k).lengthSq() < r * r; };
-          if (B !== ihre) { let G = null; for (const d of dinge) if (d.hp && !(B === helf && (d.neben || d.typ === 'mine'))) { if (d.kug) { if (!G && d.kug.some(k => trifft(mp.set(k[0], k[1], k[2]).applyQuaternion(d.m.quaternion).add(d.p), k[3]))) G = d; } else if (trifft(this.ort(d, mp), d.r * 1.3)) { G = d; break; } } if (G) { s.t = 0; if (B === meine) this.ohneTreffer = 0; this.treffe(G, B === helf ? .4 : 1, s.p); } if (s.t > 0 && this.huelle && this._kiste(mp.copy(s.p).add(g.position), .1)) { s.t = 0; funken.neu(s.p, V(), [2.2, 1.6, 1], .7, .25, 0, 1.5); } }
+          if (B !== ihre) { let G = null; for (const d of dinge) if (d.hp && !(B === helf && (d.neben || d.typ === 'mine'))) { if (d.kug) { if (!G && d.kug.some(k => trifft(mp.set(k[0], k[1], k[2]).applyQuaternion(d.m.quaternion).add(d.p), k[3]))) G = d; } else if (trifft(this.ort(d, mp), d.r * (B === meine ? 1.65 : 1.3))) { G = d; break; } } if (G) { s.t = 0; if (B === meine) this.ohneTreffer = 0; this.treffe(G, B === helf ? .4 : 1, s.p); } if (s.t > 0 && this.huelle && this._kiste(mp.copy(s.p).add(g.position), .1)) { s.t = 0; funken.neu(s.p, V(), [2.2, 1.6, 1], .7, .25, 0, 1.5); } }
           else if (sz = SZ.find(x => trifft(x.p, x.r))) { s.t = 0; knall(s.p, .45); this.meldung?.('frachter', sz, s.n); } else if (S.verwundbar && trifft(sp, .62)) { s.t = 0; this.meldung?.('getroffen', s, s.v.clone().multiplyScalar(-1).normalize()); }
           m4.lookAt(OBEN0, b, Math.abs(b.y) > .98 ? SEIT : OBEN); m4.setPosition(s.p); s.t > 0 ? B.im.setMatrixAt(i, m4) : B.im.setMatrixAt(i, E); }); B.im.instanceMatrix.needsUpdate = true; }
     },

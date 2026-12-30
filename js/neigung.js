@@ -40,12 +40,12 @@ export function baueNeigung({ wechsel }) { // wechsel(an, grund): Lenkung schalt
     leise() { if (recht || N.finger || N.an || !N.geht || antwort === 'granted' || performance.now() - versuch < 2500) return; versuch = performance.now(); erlaubnis().then(a => { if (a === 'granted') horche(true); else if (!gesagt) { gesagt = true; wechsel(false, 'nein'); } }, () => { }); },
     mitFingern(ja) { N.finger = ja; if (ja && N.an) { N.an = false; N.x = N.y = 0; wechsel(false); } if (ja) horche(false); },
     mitte() { neu = true; },
-    lies(dt, schwelle = 0) { // liefert die Lenkung von -1 bis 1; schwelle: so viel Ausschlag wird noch ignoriert
+    lies(dt, schwelle = 0, parkt = false) { // liefert die Lenkung von -1 bis 1; schwelle: so viel Ausschlag wird noch ignoriert; parkt: gelenkt wird gerade nicht
       if (!roh) return N; const w = winkel() + (innerWidth > innerHeight ? 'q' : 'h'); if (w !== dreh) { dreh = w; neu = true; }
       if (rahmen !== null && Math.hypot(roh[0], roh[1]) > .45 && messe(rahmen)[2] < -.1) neu = true; if (neu) richte(); const m = messe(rahmen); // während des Kippens bleibt der Rahmen fest
       const [r, p] = m; if (neu) { neu = false; r0 = klemm(r, -20, 20); p0 = p; rs = ps = 0; }
       const k = 1 - Math.exp(-dt * 14); rs += (r - r0 - rs) * k; let dp = p - p0; if (dp > 180) dp -= 360; if (dp < -180) dp += 360; ps += (dp - ps) * k;
-      let x = kurve(rs, 3.5, 24), y = kurve(-ps, 5, 21); if (!x && !y) { r0 += (r - r0) * dt * .05; p0 += dp * dt * .10; } // die Haltung wandert beim Spielen langsam mit
+      let x = kurve(rs, 3.5, 24), y = kurve(-ps, 5, 21); if (parkt) { const f = Math.min(1, dt * .45); r0 = klemm(r0 + (r - r0) * f, -20, 20); p0 += dp * f; } // Nur solange das Schiff parkt, folgt die Mitte der Haltung. Im Flug steht sie fest: Wer geneigt hält, lenkt
       N.x = Math.abs(x) < schwelle ? 0 : x; N.y = Math.abs(y) < schwelle ? 0 : y; N.zeigX = klemm(rs / 24, -1, 1); N.zeigY = klemm(ps / 21, -1, 1); return N;
     }
   };

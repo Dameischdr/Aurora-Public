@@ -5,7 +5,7 @@
 <title>Aurora Sonnensystemflug</title>
 <link rel="artifact-thumbnail" href="vorschau.jpg">
 <meta name="claude:search" content="Aurora ist ein realistischer 3D-Flug durch das Sonnensystem für das iPad. Start in Cape Canaveral, freier Flug oder Raumsprung zu Sonne, Planeten, Pluto, Asteroiden, Komet und den Monden Io, Europa und Titan. Landungen, Rover, Erkundungsdrohne und Weltraumspaziergang. Eine Geschichte in sechs Kapiteln mit zwanzig Missionen und sprechendem Piloten. Dazu ein erfundenes Sternsystem mit mehreren Sonnen, Schwarzem Loch, Rebellen und Kampfstation. Gesprochene Erklärungen auf Deutsch für Kinder ab sechs Jahren. Auch: Planetarium, Weltraum-Simulator, Lernspiel.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,11 @@
 <link rel="apple-touch-icon" href="app/symbol-180.png">
 <script>
 // Als App (iPad-App oder vom Home-Bildschirm gestartet) füllt das Spiel den ganzen Bildschirm. css/stil.css hält dann Abstand zu Kamera-Aussparung und runden Ecken.
-(function () { var d = document.documentElement; try { if (!(d.classList.contains('app') || navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)) return; } catch (e) { return; } d.classList.add('app'); document.querySelector('meta[name=viewport]').content += ',viewport-fit=cover'; })();
+(function () { var d = document.documentElement; try { if (!(d.classList.contains('app') || navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)) return; } catch (e) { return; } d.classList.add('app'); var m = document.querySelector('meta[name=viewport]'); if (m.content.indexOf('viewport-fit') < 0) m.content += ',viewport-fit=cover';
+  // iPads melden als App manchmal eine Seite, die um die Statuszeile zu kurz ist; unten bliebe ein schwarzer Streifen. Dann gilt die Höhe des Bildschirms.
+  var echt = Object.getOwnPropertyDescriptor(window, 'innerHeight'), hoehe = function () { return echt && echt.get ? echt.get.call(window) : d.clientHeight; }, voll = function () { var h = hoehe(), w = innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), s = w > h ? a : b, breit = w > h ? b : a; return navigator.standalone && w === breit && s > h && s - h < 70 ? s : h; };
+  try { Object.defineProperty(window, 'innerHeight', { configurable: true, get: voll }); } catch (e) { return; }
+  var setze = function () { var h = voll(), k = h !== hoehe(); d.style.height = k ? h + 'px' : ''; if (document.body) document.body.style.height = k ? h + 'px' : ''; if (document.body) document.body.style.bottom = k ? 'auto' : ''; }; setze(); addEventListener('resize', setze); document.addEventListener('DOMContentLoaded', setze); })();
 </script>
 <link rel="stylesheet" href="css/schrift.css">
 <link rel="stylesheet" href="css/stil.css">
@@ -34,8 +38,6 @@
 <div id="treffer" aria-hidden="true"></div>
 <div id="ziele" aria-hidden="true"></div>
 <div id="visier" hidden></div>
-<div id="hier" hidden></div>
-<div id="ziel" hidden><b></b></div>
 <div id="pfeil" hidden><svg viewBox="0 0 40 40"><path d="M20 6 33 30 20 24 7 30Z"/></svg></div>
 
 <section id="titel">
