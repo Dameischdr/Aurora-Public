@@ -87,6 +87,7 @@ export const TEXTE = {
   p_zuri_1: 'Ich bin Zuri Bergmann, Rettungsfliegerin. Wenn jemand Hilfe braucht, fliegen wir hin.', p_zuri_2: 'Schön, dass du dabei bist. Zusammen schaffen wir das.',
   p_kobalt_1: 'Guten Tag. Ich bin Kobalt, der Bordroboter. Ich brauche keine Luft und werde niemals müde.', p_kobalt_2: 'Alle Systeme sind bereit. Meine gute Laune auch.',
   // Eintauchen in Lufthüllen, Tiefflug, Sonne aus der Nähe, Zielen
+  tauch_fest: 'Wir tauchen in den Dunst ein. In echt wäre hier fester Boden. Keine Sorge: Ich lenke uns gleich sanft wieder hinaus.', tauch_gas: 'Wir tauchen tief in die Wolken ein. Hier unten wird es dunkel und stürmisch. Ich bringe uns gleich wieder nach oben.', tauch_raus: 'Da sind wir wieder draußen. Jetzt haben wir freie Sicht.',
   luft_ein: 'Wir tauchen in die Lufthülle ein. Merkst du, wie das Schiff wackelt? Das kommt von der Luft, die uns bremst.', luft_gas: 'Wir gleiten durch die obersten Wolken. Darunter kommt kein Boden, das Gas wird nur immer dichter.', tief_flug: 'Wir fliegen ganz dicht über dem Boden. Hier gibt es fast keine Luft. Darum bleibt der Himmel auch am Tag schwarz.',
   sonne_nah: 'Eigentlich ist es hier viel zu heiß. Ein echtes Schiff wäre schon lange vorher verglüht. Aber im Spiel wollen wir die Sonne natürlich trotzdem erkunden.', ziel_tipp: 'Du musst selbst zielen. Lenke, bis der Rahmen grün leuchtet. Dann triffst du.',
   hallo: 'Willkommen an Bord der Aurora. Bevor wir starten, müssen wir das Schiff vorbereiten.',

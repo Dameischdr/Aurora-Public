@@ -14,12 +14,13 @@ export class Bild {
       void main(){vec3 a=s(vec2(0.))*.25+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,-2.))+s(vec2(0.,2.)))*.0625;gl_FragColor=vec4(a,1.);}`, { t: { value: null }, px: { value: new T.Vector2() }, erst: { value: 0 } });
     this.rauf = m(`uniform sampler2D t;uniform vec2 px;uniform float k;vec3 s(float x,float y){return texture2D(t,vUv+vec2(x,y)*px).rgb;}
       void main(){vec3 a=s(0.,0.)*4.+(s(-1.,0.)+s(1.,0.)+s(0.,1.)+s(0.,-1.))*2.+s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.);gl_FragColor=vec4(a/16.*k,1.);}`, { t: { value: null }, px: { value: new T.Vector2() }, k: { value: 1 } }, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendEquation: T.AddEquation, transparent: true });
-    this.ende = m(`uniform sampler2D t,b;uniform float blitz,saum,zeit,bk,dunkel;uniform vec3 blitzF,nebelF;uniform float nebel;
+    this.ende = m(`uniform sampler2D t,b;uniform float blitz,saum,zeit,bk,dunkel,scharf;uniform vec2 px;uniform vec3 blitzF,nebelF;uniform float nebel;
       vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
       void main(){vec2 q=vUv-.5;vec2 o=q*dot(q,q)*saum;vec3 c;
-       if(saum>.001){c=vec3(0.);float zf=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5);for(int i=0;i<6;i++){float f=(float(i)+zf)/6.;vec2 u=vUv-o*f*1.5;c+=vec3(texture2D(t,u-o*.12).r,texture2D(t,u).g,texture2D(t,u+o*.12).b)/6.;}}else c=texture2D(t,vUv).rgb;
+       if(saum>.001){c=vec3(0.);float zf=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5);for(int i=0;i<6;i++){float f=(float(i)+zf)/6.;vec2 u=vUv-o*f*1.5;c+=vec3(texture2D(t,u-o*.12).r,texture2D(t,u).g,texture2D(t,u+o*.12).b)/6.;}}else{c=texture2D(t,vUv).rgb;if(scharf>.001){vec3 n=texture2D(t,vUv+vec2(0.,px.y)).rgb,s=texture2D(t,vUv-vec2(0.,px.y)).rgb,e=texture2D(t,vUv+vec2(px.x,0.)).rgb,w=texture2D(t,vUv-vec2(px.x,0.)).rgb;
+         vec3 mn=min(c,min(min(n,s),min(e,w))),mx=max(c,max(max(n,s),max(e,w)));c=clamp(c+(c*4.-n-s-e-w)*scharf,mn,mx);}}
        c+=texture2D(b,vUv).rgb*bk;c=mix(c,nebelF,nebel);c*=1.-dot(q,q)*.62;c+=blitzF*blitz*(.12+2.6*exp(-dot(q,q)*9.));c=aces(c*1.02);c=pow(c,vec3(1./2.2));c*=1.-dunkel;
-       c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+zeit)*43758.5)-.5)/255.*4.2;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, b: { value: null }, blitz: { value: 0 }, blitzF: { value: new T.Color(.72, .86, 1.1) }, saum: { value: 0 }, nebel: { value: 0 }, nebelF: { value: new T.Color(.62, .50, .46) }, zeit: { value: 0 }, bk: { value: .5 }, dunkel: { value: 1 } });
+       float z1=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+zeit)*43758.5),z2=fract(sin(dot(gl_FragCoord.xy,vec2(39.3468,11.135))+zeit*1.37)*24634.63);c+=(z1+z2-1.)/255.*(1.1+1.6*smoothstep(.02,.35,dot(c,vec3(.3,.5,.2))));gl_FragColor=vec4(c,1.);}`, { t: { value: null }, b: { value: null }, blitz: { value: 0 }, blitzF: { value: new T.Color(.72, .86, 1.1) }, saum: { value: 0 }, nebel: { value: 0 }, nebelF: { value: new T.Color(.62, .50, .46) }, zeit: { value: 0 }, bk: { value: .5 }, dunkel: { value: 1 }, scharf: { value: .22 }, px: { value: new T.Vector2() } });
     this.flaeche = new T.Mesh(new T.PlaneGeometry(2, 2), this.ende); this.flaeche.frustumCulled = false; this.s = new T.Scene().add(this.flaeche); this.k = new T.Camera(); this.u = this.ende.uniforms;
   }
   groesse(w, h) { this.haupt.setSize(w, h); let a = w >> 1, b = h >> 1; for (const s of this.stufen) { s.setSize(Math.max(2, a), Math.max(2, b)); a >>= 1; b >>= 1; } }
@@ -31,7 +32,7 @@ export class Bild {
       let q = this.haupt; this.stufen.forEach((s, i) => { const u = this.runter.uniforms; u.t.value = q.texture; u.px.value.set(1 / q.width, 1 / q.height); u.erst.value = i ? 0 : 1; this._p(this.runter, s); q = s; });
       for (let i = this.stufen.length - 1; i > 0; i--) { const s = this.stufen[i], u = this.rauf.uniforms; u.t.value = s.texture; u.px.value.set(1 / s.width, 1 / s.height); u.k.value = .85; this._p(this.rauf, this.stufen[i - 1]); }
     }
-    this.u.t.value = this.haupt.texture; this.u.b.value = this.stufen[0].texture; this.u.bk.value = this.leuchten ? .24 : 0; this._p(this.ende, null);
+    this.u.t.value = this.haupt.texture; this.u.px.value.set(1 / this.haupt.width, 1 / this.haupt.height); this.u.b.value = this.stufen[0].texture; this.u.bk.value = this.leuchten ? .24 : 0; this._p(this.ende, null);
   }
 }
 
@@ -45,16 +46,22 @@ export function baueStaub(szene) {
   const l = new T.LineSegments(g, m); l.frustumCulled = false; l.renderOrder = 3; szene.add(l); return { l, u: m.uniforms };
 }
 
-// Wolkenfetzen in der Lufthülle: ein Würfel weicher Ballen um das Schiff, der sich endlos wiederholt. Größe und Abstand wachsen mit dem Planeten.
+// Wolkenfetzen in der Lufthülle: dünne Schleier, die flach unter dem Schiff liegen und vorbeiziehen. Sie zeigen, wie schnell und wie tief es fliegt.
+// Jeder Schleier liegt waagerecht zwischen Boden und Schiff, nie darüber, und wird durchsichtig, bevor er der Kamera nahe kommt: So hängt nie ein Ballen
+// vor dem Sternenhimmel. Zum Horizont hin schieben sich die Schleier zu einem feinen Dunstband zusammen. Das Feld wiederholt sich endlos um das Schiff.
 export function baueWolken(szene) {
-  const n = 64, g = new T.InstancedBufferGeometry(), e = new T.PlaneGeometry(1, 1); g.index = e.index; g.setAttribute('position', e.attributes.position); g.setAttribute('uv', e.attributes.uv); g.instanceCount = n;
+  const n = 220, g = new T.InstancedBufferGeometry(), e = new T.PlaneGeometry(1, 1); g.index = e.index; g.setAttribute('position', e.attributes.position); g.setAttribute('uv', e.attributes.uv); g.instanceCount = n;
   const o = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) o[i] = Math.random(); g.setAttribute('o', new T.InstancedBufferAttribute(o, 4));
-  const u = { map: { value: GLANZ.rauch }, c: { value: V() }, B: { value: 14 }, k: { value: 0 }, f: { value: new T.Color() }, oben: { value: V(0, 1, 0) }, hoehe: { value: 0 }, lage: { value: 0 } }, m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-    vertexShader: `attribute vec4 o;uniform vec3 c,oben;uniform float B,k,hoehe,lage;varying vec2 u;varying float a;void main(){vec3 q=mod(o.xyz*B-c,B)-B*.5;float d=length(q),h=hoehe+dot(q,oben);
-      a=k*smoothstep(B*.5,B*.30,d)*smoothstep(B*.05,B*.16,d)*exp(-pow((h-lage)/(B*.16),2.))*(.35+.65*o.w);vec4 v=vec4(mat3(viewMatrix)*q,1.);float w=o.w*6.28,s=B*(.16+.22*o.w);v.xy+=mat2(cos(w),sin(w),-sin(w),cos(w))*position.xy*s;u=(uv+floor(vec2(mod(o.w*40.,2.),mod(o.w*20.,2.))))*.5;gl_Position=a>.004?projectionMatrix*v:vec4(2.,2.,2.,1.);}`,
-    fragmentShader: `uniform sampler2D map;uniform vec3 f;varying vec2 u;varying float a;void main(){vec4 t=texture2D(map,u);float w=t.a*a*.62;gl_FragColor=vec4(f*(.35+t.rgb*.75)*w,w);}` });
+  const u = { map: { value: GLANZ.rauch }, c: { value: V() }, B: { value: 40 }, k: { value: 0 }, f: { value: new T.Color() }, oben: { value: V(0, 1, 0) }, hoehe: { value: 0 }, H: { value: 1 } }, m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
+    // q: Platz im Feld um das Schiff; die Höhe kommt nicht aus dem Feld, sondern liegt für jeden Schleier fest zwischen Boden und Schiff. Die Schleier sind lang gezogen
+    // und liegen alle ungefähr in Windrichtung (entlang der Breitenkreise). Was von der Kamera aus über dem Rand des Planeten stünde, wird ausgeblendet.
+    vertexShader: `attribute vec4 o;uniform vec3 c,oben;uniform float B,k,hoehe,H;varying vec2 u,p0;varying float a;void main(){vec3 q=mod(o.xyz*B-c,B)-B*.5;float d=length(q),s=H*.34*(.45+.55*o.w),lo=H*.12,hi=min(H,hoehe)-s*.9,hp=mix(lo,hi,fract(o.w*7.31+o.x*3.7));
+      q+=oben*(hp-hoehe-dot(q,oben));vec3 t1=normalize(cross(oben,abs(oben.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.))),t2=cross(oben,t1);float w=(fract(o.w*37.)-.5)*.5;vec2 p=mat2(cos(w),sin(w),-sin(w),cos(w))*(position.xy*vec2(7.,1.5)*s);
+      vec4 v=modelViewMatrix*vec4(0.,0.,0.,1.);vec3 ob=mat3(viewMatrix)*oben;float hk=hoehe-dot(v.xyz,ob);v.xyz+=mat3(viewMatrix)*q;float dk=length(v.xyz),tief=-dot(v.xyz,ob)/dk,rand=sqrt(max(hk,0.)*.024/H);v.xyz+=mat3(viewMatrix)*(t1*p.x+t2*p.y);
+      a=k*smoothstep(B*.5,B*.36,d)*smoothstep(0.,H*.15,hi-lo)*smoothstep(s*2.5,s*5.,dk)*smoothstep(rand*1.05,rand*1.6,tief)*(.4+.6*fract(o.w*13.7));p0=position.xy*2.;u=(uv+floor(vec2(mod(o.w*40.,2.),mod(o.w*20.,2.))))*.5;gl_Position=a>.004?projectionMatrix*v:vec4(2.,2.,2.,1.);}`,
+    fragmentShader: `uniform sampler2D map;uniform vec3 f;varying vec2 u,p0;varying float a;void main(){vec4 t=texture2D(map,u);float e=1.-dot(p0,p0),w=t.a*a*.24*e*e;gl_FragColor=vec4(f*(.35+t.rgb*.75)*w,w);}` });
   const l = new T.Mesh(g, m); l.frustumCulled = false; l.renderOrder = 5; l.visible = false; szene.add(l); const a = V(), f = new T.Color(), H = { mars: [.62, .36, .22], venus: [1, .82, .52], jupiter: [1, .80, .60], saturn: [1, .86, .62], uranus: [.72, .92, .95], neptun: [.55, .72, 1], pluto: [.5, .6, .8], titan: [1, .66, .32] };
-  return { l, schritt(dt, o, k, h, pos, tempo) { const B = o ? Math.max(9, o.r * .085) : 9; l.visible = k > .02 && o.id !== 'pluto'; if (!l.visible) return; l.position.copy(pos); a.copy(pos).sub(o.pos); u.oben.value.copy(a).normalize(); const tag = Math.max(0, Math.min(1, -u.oben.value.dot(f0.copy(o.pos).normalize()) * 2.2 + .35)); a.set(((a.x % B) + B) % B, ((a.y % B) + B) % B, ((a.z % B) + B) % B); u.c.value.copy(a); u.B.value = B; u.hoehe.value = h; u.lage.value = o.r * .010; u.k.value = k * (o.id === 'mars' ? .5 : 1); f.setRGB(...(H[o.id] || [1, 1.02, 1.06])).multiplyScalar(.05 + 1.15 * tag); u.f.value.copy(f); } };
+  return { l, schritt(dt, o, k, h, pos, tempo) { const B = o ? Math.min(650, Math.max(40, o.r * .17)) : 40; l.visible = k > .02 && o.id !== 'pluto'; if (!l.visible) return; l.position.copy(pos); a.copy(pos).sub(o.pos); u.oben.value.copy(a).normalize(); const tag = Math.max(0, Math.min(1, -u.oben.value.dot(f0.copy(o.pos).normalize()) * 2.2 + .35)); a.set(((a.x % B) + B) % B, ((a.y % B) + B) % B, ((a.z % B) + B) % B); u.c.value.copy(a); u.B.value = B; u.hoehe.value = h; u.H.value = o.r * .012; u.k.value = k * (o.id === 'mars' ? .5 : 1); f.setRGB(...(H[o.id] || [1, 1.02, 1.06])).multiplyScalar(.05 + 1.15 * tag); u.f.value.copy(f); } };
 }
 const f0 = new T.Vector3();
 

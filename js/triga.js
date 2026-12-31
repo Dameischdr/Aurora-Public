@@ -3,14 +3,14 @@
 // Hier gelten eigene Regeln: Eine Station darf einen Stern gefangen halten.
 import * as T from '../lib/three-r187.js';
 import { TRIGA } from './daten.js';
-import { RAUSCHEN, WELT_V, planet, sonne } from './welt.js';
+import { RAUSCHEN, HIMMELTON, WELT_V, planet, sonne } from './welt.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
 // Schwarzes Loch: Jeder Sehstrahl wird Schritt für Schritt um das Loch gebogen. Trifft er die Gasscheibe, leuchtet sie auf; so erscheint ihre Rückseite als Bogen über und unter dem Loch.
 // Gerechnet wird in Schwarzschild-Radien (rs). Zum Rand der Kugel hin läuft die Krümmung aus, damit dort keine Kante entsteht. himmel ist die Karte der Himmelskuppel, damit auch der Hintergrund verzerrt wird.
-const LOCH_F = `precision highp float;varying vec3 vP;uniform vec3 auge,nrm;uniform float zeit,rs,RB,hk;uniform sampler2D himmel;uniform mat3 hinv;${RAUSCHEN}
+const LOCH_F = `precision highp float;varying vec3 vP;uniform vec3 auge,nrm;uniform float zeit,rs,RB,hk,hhub;uniform sampler2D himmel;uniform mat3 hinv;${RAUSCHEN}${HIMMELTON}
 const float RIN=3.,ROUT=10.;
-vec3 sky(vec3 d){vec3 l=hinv*d;return textureLod(himmel,vec2(fract(atan(l.z,-l.x)/6.28319+1.),1.-acos(clamp(l.y,-1.,1.))/3.14159),0.).rgb*hk;}
+vec3 sky(vec3 d){vec3 l=hinv*d;vec2 q=vec2(fract(atan(l.z,-l.x)/6.28319+1.),1.-acos(clamp(l.y,-1.,1.))/3.14159);vec3 c=textureLod(himmel,q,0.).rgb,w=c;if(hhub>.01)w=textureLod(himmel,q,5.).rgb;return himmelton(c,dot(w,vec3(.3,.5,.2)),hhub)*hk;}
 float streifen(float r,float a){return fbm(vec3(cos(a)*r*.6+3.,sin(a)*r*.6,r*2.4))*.6+fbm(vec3(cos(a)*3.,sin(a)*3.,r*9.))*.4;}
 vec4 scheibe(vec3 s,float rr,vec3 v){vec3 e1=normalize(cross(nrm,vec3(.3,.1,.9))),e2=cross(nrm,e1);float a=atan(dot(s,e2),dot(s,e1)),om=5./pow(rr,1.5),p1=fract(zeit*.025),p2=fract(zeit*.025+.5);
  float n=mix(streifen(rr,a+om*(p1-.5)*8.),streifen(rr,a+om*(p2-.5)*8.+2.),abs(p1-.5)*2.),t=pow(RIN/rr,1.9);
@@ -43,9 +43,9 @@ export function baueTriga(W, tex) {
   sonne(alba, tex, g); sonne(fero, tex, g); for (const o of [liora, orun, karn]) planet(o, tex, g, W.fein);
   { // Nox
     const o = nox, G = o.g = new T.Group(); G.position.copy(o.pos); g.add(G); const nrm = V(.16, .97, .2).normalize(), k = W.himmel.kuppel;
-    const u = o.u = { auge: { value: V() }, zeit, nrm: { value: nrm }, rs: { value: o.r * .1 }, RB: { value: o.r * 2.3 }, hk: { value: 1 }, himmel: { value: tex.nebel }, hinv: { value: new T.Matrix3() } };
+    const u = o.u = { auge: { value: V() }, zeit, nrm: { value: nrm }, rs: { value: o.r * .1 }, RB: { value: o.r * 2.3 }, hk: { value: 1 }, hhub: { value: 0 }, himmel: { value: tex.nebel }, hinv: { value: new T.Matrix3() } };
     const m = new T.Mesh(new T.SphereGeometry(o.r * 2.3, 48, 32), new T.ShaderMaterial({ uniforms: u, vertexShader: WELT_V, fragmentShader: LOCH_F, side: T.BackSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor })); m.renderOrder = -10; m.frustumCulled = false; G.add(m);
-    o.kuppel = () => { u.hinv.value.setFromMatrix4(new T.Matrix4().makeRotationFromEuler(k.rotation)).transpose(); u.himmel.value = k.material.map; u.hk.value = k.material.color.r; };
+    o.kuppel = () => { u.hinv.value.setFromMatrix4(new T.Matrix4().makeRotationFromEuler(k.rotation)).transpose(); const ku = k.material.uniforms; u.himmel.value = ku.map.value; u.hk.value = ku.k.value; u.hhub.value = ku.hub.value; };
     const s = nrm.clone().cross(V(0, 0, 1)).normalize(); o.halt = s.applyAxisAngle(nrm, 1.1).multiplyScalar(Math.cos(.19)).addScaledVector(nrm, Math.sin(.19)).normalize(); // Blick knapp über die Scheibe hinweg
   }
   // Sternfessel: Ring mit einem gefangenen Stern in der Mitte. Die Vorderseite (-z) mit dem Strahlrohr zeigt auf Liora, dahinter steht Karn. flotte() setzt das Modell ein.

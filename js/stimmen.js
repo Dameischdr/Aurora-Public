@@ -58,4 +58,5 @@ export const PAKETE = {
   pilot_kobalt: 'p_kobalt_k1 49965 p_kobalt_k2 46701 p_kobalt_k3 45933 p_kobalt_k4 56109 p_kobalt_k5 58989 p_kobalt_k6 44973 p_kobalt_k8 36909 p_kobalt_u1 49389 p_kobalt_u2 59949 p_kobalt_u3 58413 p_kobalt_u4 50925 p_kobalt_gut1 35565 p_kobalt_gut2 37293 p_kobalt_mut 38637 p_kobalt_gang 47469 p_kobalt_da 43629',
   reihe_50: 'hw_fels 43053 hw_warn_orun 43437 hw_warn_liora 41517 hw_treffer 31533 hw_neu 47853 hw_wrack 53997 hw_betrieb 39597',
   reihe_51: 'ei_fund1 30957 ei_fund2 28845',
+  reihe_52: 'tauch_fest 60333 tauch_gas 49389 tauch_raus 28461',
 };

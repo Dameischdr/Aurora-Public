@@ -166,7 +166,7 @@ export function planet(o, tex, gruppe, fein) {
     const geo = new T.RingGeometry(RI, RA, 256, 1); geo.rotateX(-Math.PI / 2);
     kipp.add(o.ringM = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { ring: { value: tex.ring }, auge: u.auge, sonne: u.sonne, rn: u.ringN, ton: { value: V(...(o.rington || [1, 1, 1])) }, weg: u.ringWeg = { value: 0 } }, side: T.DoubleSide, transparent: true, depthWrite: false, vertexShader: WELT_V,
       fragmentShader: `precision highp float;varying vec3 vP;uniform sampler2D ring;uniform vec3 auge,sonne,rn,ton;uniform float weg;${RAUSCHEN}
-      void main(){float r=length(vP)/(1.+weg*1.6),q=(r-${RI.toFixed(2)})/${(RA - RI).toFixed(2)};vec4 c=texture2D(ring,vec2(q,.5));
+      void main(){float r=length(vP)/(1.+weg*1.6),q=(r-${RI.toFixed(2)})/${(RA - RI).toFixed(2)};vec4 c=texture2D(ring,vec2(q,.5));vec3 cw=texture2D(ring,vec2(q,.5),3.).rgb;c.rgb=cw*(dot(c.rgb,vec3(.3,.5,.2))/max(dot(cw,vec3(.3,.5,.2)),.02));
        vec3 L=normalize(sonne-vP),E=normalize(auge-vP),m=-vP;float t=dot(m,L),b=length(m-L*t),s=t>0.?smoothstep(${(o.r * .985).toFixed(2)},${(o.r * 1.01).toFixed(2)},b):1.;
        float seite=dot(E,rn)*dot(L,rn)>0.?1.:.45,fein=.82+.36*n3(vec3(r*.28,0.,0.))*.6+.2*n3(vec3(r*1.4,3.,0.));gl_FragColor=vec4(c.rgb*ton*1.9*fein*seite*(s*.985+.015)+vec3(2.2,.8,.2)*weg*(1.-weg)*c.a,c.a*.97*(1.-weg)*(1.-weg));}` })));
     const n = 9000, eis = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshStandardMaterial({ color: o.eisfarbe || 0xcfc6b6, roughness: .8 }), n), M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler();
@@ -195,20 +195,34 @@ function station() {
 }
 
 // ---------- Himmel: Foto-Karte der Milchstraße plus scharfe Sterne ----------
+// Farbabstimmung der Himmelskarte: hebt das Band der Milchstraße an, ohne die hellen Sterne auszubrennen, nimmt den Blaustich heraus und färbt das helle
+// Zentrum warm, wie es wirklich aussieht. Der fast schwarze Himmel abseits davon bleibt dunkel (dort würde das Aufhellen nur die Kästchen der Bilddatei zeigen).
+// weich = Helligkeit der Umgebung aus einer stark verkleinerten Fassung der Karte. hub = 0 lässt die Karte, wie sie ist (leuchtender Nebel im Triga-System).
+export const HIMMELTON = /* glsl */`vec3 himmelton(vec3 c,float weich,float hub){if(hub<.01)return c;float l=dot(c,vec3(.3,.5,.2)),g=hub*mix(.55,1.,smoothstep(.0010,.0055,weich));
+ vec3 n=mix(c,l*vec3(1.05,1.,.93),.42)*mix(vec3(.90,.96,1.10),vec3(1.16,1.,.80),smoothstep(.006,.07,weich));return n*g/(1.+n*g*.42);}`;
 function himmel(tex) {
   const g = new T.Group(); g.scale.setScalar(1200);
-  const kuppel = new T.Mesh(new T.SphereGeometry(100, 48, 32), new T.MeshBasicMaterial({ map: tex.milch, side: T.BackSide, depthWrite: false })); kuppel.rotation.set(.9, .4, .5); kuppel.renderOrder = -20; g.add(kuppel);
-  const n = 4200, p = new Float32Array(n * 3), f = new Float32Array(n * 3), s = new Float32Array(n * 2), far = [[1, .98, .95], [.72, .82, 1], [1, .9, .75], [1, .76, .55], [.85, .9, 1], [1, 1, 1]];
-  for (let i = 0; i < n; i++) { const v = V(zufall(1, -1), zufall(1, -1), zufall(1, -1)).normalize().multiplyScalar(90); p.set([v.x, v.y, v.z], i * 3); f.set(far[i % 6], i * 3); s.set([Math.pow(Math.random(), 9), zufall(6.28)], i * 2); }
+  const ku = { map: { value: tex.milch }, k: { value: 1 }, hub: { value: 2.3 } };
+  const kuppel = new T.Mesh(new T.SphereGeometry(100, 48, 32), new T.ShaderMaterial({ uniforms: ku, side: T.BackSide, depthWrite: false, vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `precision highp float;varying vec2 vUv;uniform sampler2D map;uniform float k,hub;${HIMMELTON}void main(){vec3 c=texture2D(map,vUv).rgb,w=c;if(hub>.01)w=texture2D(map,vUv,5.).rgb;gl_FragColor=vec4(himmelton(c,dot(w,vec3(.3,.5,.2)),hub)*k,1.);}` })); kuppel.rotation.set(.9, .4, .5); kuppel.renderOrder = -20; g.add(kuppel);
+  // Sterne: viele schwache, wenige helle (jede Größenklasse hat knapp dreimal so viele Sterne wie die nächsthellere), Farben nach Temperatur, dichter zur Milchstraße hin.
+  // Jeder Punkt ist mindestens gut drei Bildpunkte groß und weich: So flimmert beim Drehen nichts. Die Sterne hängen an der Kuppel und drehen sich mit ihr.
+  const n = 14000, p = new Float32Array(n * 3), f = new Float32Array(n * 3), s = new Float32Array(n * 2), R = saat(4711), gauss = () => { let a = 0; for (let i = 0; i < 4; i++) a += R(); return (a - 2) * 1.73; },
+    far = [[1, .97, .92, .34], [.82, .89, 1, .24], [1, .91, .74, .20], [1, .80, .58, .12], [.70, .80, 1, .06], [1, .64, .44, .04]];
+  for (let i = 0; i < n; i++) {
+    let x, y, z; if (R() < .58) { const b = gauss() * .17, l = R() < .5 ? gauss() * 1.15 : R() * 6.28319; x = Math.cos(b) * Math.cos(l); y = Math.sin(b); z = Math.cos(b) * Math.sin(l); } else { y = R() * 2 - 1; const l = R() * 6.28319, q = Math.sqrt(1 - y * y); x = q * Math.cos(l); z = q * Math.sin(l); }
+    p.set([x * 90, y * 90, z * 90], i * 3); const t = Math.min(8.6, -Math.log(1 - R() * .9999) / 1.03), hell = .015 * Math.pow(2.512, t * .88); let w = R(), c = far[0]; for (const q of far) { if (w < q[3]) { c = q; break; } w -= q[3]; }
+    const satt = Math.min(1, .45 + t * .14); f.set([hell * (1 + (c[0] - 1) * satt), hell * (1 + (c[1] - 1) * satt), hell * (1 + (c[2] - 1) * satt)], i * 3); s.set([3.2 + Math.max(0, t - 2.2) * 1.55, t > 4.4 ? Math.min(.16, (t - 4.4) * .05) : 0], i * 2);
+  }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(p, 3)); geo.setAttribute('f', new T.BufferAttribute(f, 3)); geo.setAttribute('s', new T.BufferAttribute(s, 2));
   const sterne = new T.Points(geo, new T.ShaderMaterial({ uniforms: { dpr: { value: 1.5 }, k: { value: 1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: `attribute vec3 f;attribute vec2 s;varying vec3 vF;uniform float dpr,k;void main(){vF=f*k*(.10+s.x*2.4);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(1.5+s.x*2.6)*dpr;}`,
-    fragmentShader: `varying vec3 vF;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vF*exp(-d*d*22.),1.);}` })); sterne.renderOrder = -19; sterne.frustumCulled = false; g.add(sterne);
+    vertexShader: `attribute vec3 f;attribute vec2 s;varying vec3 vF;varying vec2 vS;uniform float dpr,k;void main(){vF=f*k;vS=s;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=s.x*dpr;}`,
+    fragmentShader: `varying vec3 vF;varying vec2 vS;void main(){float r=length(gl_PointCoord-.5)*vS.x;gl_FragColor=vec4(vF*(exp(-r*r*1.25)+vS.y*exp(-r*.85)*smoothstep(vS.x*.5,vS.x*.28,r)),1.);}` })); sterne.renderOrder = -19; sterne.frustumCulled = false; kuppel.add(sterne);
   // Planeten sehen aus der Ferne wie helle Sterne aus
   const pn = Math.max(...SYSTEME.map(s => s.orte.length)), pp = new Float32Array(pn * 3), pf = new Float32Array(pn * 3), ps = new Float32Array(pn * 2), pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3)); pg.setAttribute('f', new T.BufferAttribute(pf, 3)); pg.setAttribute('s', new T.BufferAttribute(ps, 2)); const wandel = new T.Points(pg, sterne.material); wandel.renderOrder = -18; wandel.frustumCulled = false; g.add(wandel);
-  g.planeten = kam => { const a = V(), c = new T.Color(); pf.fill(0); ORTE.forEach((o, i) => { a.copy(o.pos).sub(kam.position); const l = a.length(), px = o.r / l * 900, k = o.stern || o.form === 'loch' ? 0 : Math.max(0, 1 - px / 1.6) * Math.min(1, .35 + o.r / 300); a.multiplyScalar(85 / l); pp.set([a.x, a.y, a.z], i * 3); c.set(o.farbe); pf.set([c.r * k * 1.5, c.g * k * 1.5, c.b * k * 1.5], i * 3); ps[i * 2] = .55; }); for (const n of ['position', 'f', 's']) pg.attributes[n].needsUpdate = true; };
-  g.sterne = sterne; g.kuppel = kuppel; let hell = 1, stark = 1; g.staerke = v => { stark = v; kuppel.material.color.setScalar(v * hell); sterne.material.uniforms.k.value = v; };
-  g.system = i => { hell = i ? .72 : 1; g.staerke(stark); kuppel.material.map = i ? tex.nebel : tex.milch; kuppel.rotation.set(...(i ? [.25, 2.1, -.3] : [.9, .4, .5])); }; return g; // im Triga-System steht ein leuchtender Nebel am Himmel
+  g.planeten = kam => { const a = V(), c = new T.Color(); pf.fill(0); ORTE.forEach((o, i) => { a.copy(o.pos).sub(kam.position); const l = a.length(), px = o.r / l * 900, k = o.stern || o.form === 'loch' ? 0 : Math.max(0, 1 - px / 1.6) * Math.min(1, .35 + o.r / 300); a.multiplyScalar(85 / l); pp.set([a.x, a.y, a.z], i * 3); c.set(o.farbe); pf.set([c.r * k * 1.6, c.g * k * 1.6, c.b * k * 1.6], i * 3); ps[i * 2] = 4.6; ps[i * 2 + 1] = .05; }); for (const n of ['position', 'f', 's']) pg.attributes[n].needsUpdate = true; };
+  g.sterne = sterne; g.kuppel = kuppel; let hell = 1, stark = 1; g.staerke = v => { stark = v; ku.k.value = v * hell; sterne.material.uniforms.k.value = v; };
+  g.system = i => { hell = i ? .72 : 1; g.staerke(stark); ku.map.value = i ? tex.nebel : tex.milch; ku.hub.value = i ? 0 : 2.3; kuppel.rotation.set(...(i ? [.25, 2.1, -.3] : [.9, .4, .5])); }; return g; // im Triga-System steht ein leuchtender Nebel am Himmel
 }
 
 // ---------- Sonne ----------
@@ -228,9 +242,9 @@ export function sonne(o, tex, gruppe) {
     vertexShader: `varying vec2 vQ;void main(){vQ=position.xy*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `precision highp float;varying vec2 vQ;uniform float zeit,fern,weiss;uniform vec3 ton;${RAUSCHEN}
     void main(){float r=length(vQ)*5.;vec2 d=normalize(vQ+1e-5);float e=max(r-.985,0.);float n=fbm(vec3(d*2.4,zeit*.01)),m=fbm(vec3(d*22.,r*.6-zeit*.02)),w=fbm(vec3(d*6.+e*2.,e*5.-zeit*.05));
-     float a=exp(-e*(2.6-n*2.2))*(.10+n*n*.7)*(.55+m*.9)+exp(-e*26.)*.55;
+     float st=smoothstep(.34,.72,n);float a=exp(-e*mix(4.6,1.25,st))*(.05+st*.50)*(.55+m*.9)+exp(-e*26.)*.55+exp(-e*7.)*.14;
      float pr=smoothstep(.60,.78,fbm(vec3(d*5.,2.)))*smoothstep(.16,.0,e)*smoothstep(.40,.62,w);
-     a*=smoothstep(5.,1.6,r)*mix(1.,exp(-e*1.7),fern);vec3 c=mix(vec3(1.,.62,.34),vec3(1.,.86,.7),clamp(e*1.4,0.,1.))*a*mix(.55,1.0,fern)+vec3(1.4,.24,.05)*pr*1.4*(1.-fern);gl_FragColor=vec4(mix(c,vec3(dot(c,vec3(.42,.40,.18))),weiss)*ton,1.);}` })); cor.scale.setScalar(o.r * 10); cor.renderOrder = 1; g.add(cor); o.corona = cor;
+     a*=smoothstep(5.,1.6,r)*mix(1.,exp(-e*1.7),fern);vec3 c=mix(vec3(1.,.86,.66),vec3(.93,.95,1.),clamp(e*.8,0.,1.))*a*mix(.62,1.0,fern)+vec3(1.4,.24,.05)*pr*1.4*(1.-fern);gl_FragColor=vec4(mix(c,vec3(dot(c,vec3(.42,.40,.18))),weiss)*ton,1.);}` })); cor.scale.setScalar(o.r * 10); cor.renderOrder = 1; g.add(cor); o.corona = cor;
 }
 
 function scheibe(f) { const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); f(x, n); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
@@ -277,8 +291,13 @@ export function baueWelt(szene, tex, r) {
   // Komet: kleiner Kern, Gasschweif (blau, gerade) und Staubschweif (gelblich, gekrümmt)
   const K = nach.komet; K.g = new T.Group(); K.g.position.copy(K.pos); welt.add(K.g); K.zeit = { value: 0 };
   K.mesh = new T.Mesh(felsGeo(4.1, 34), new T.MeshStandardMaterial({ map: tex.mond, bumpMap: tex.mond, bumpScale: 6, color: 0x8f9396, roughness: .9 })); K.mesh.scale.setScalar(K.r); K.g.add(K.mesh);
-  const koma = new T.Sprite(new T.SpriteMaterial({ map: GLANZ.t, color: new T.Color(.16, .26, .28), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); koma.scale.setScalar(44); K.g.add(koma);
-  const weg = K.pos.clone().normalize(), biege = V(0, .22, .14);
+  const weg = K.pos.clone().normalize(), biege = V(0, .22, .14), wegK = V();
+  const koma = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: { zeit: K.zeit, d: { value: new T.Vector3(1, 0, 0) }, k: { value: 1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: `varying vec2 vQ;void main(){vQ=position.xy*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `precision highp float;varying vec2 vQ;uniform float zeit,k;uniform vec3 d;${RAUSCHEN}void main(){float fl=length(d.xy);vec2 t=fl>1e-4?d.xy/fl:vec2(1.,0.);float r=length(vQ),u=dot(vQ,t),w=vQ.x*t.y-vQ.y*t.x;
+     float rho=r-u*fl*.82,n=fbm(vec3(vQ*3.2-t*zeit*.05,zeit*.02)),j=fbm(vec3(vQ/max(r,1e-4)*2.6,r*5.-zeit*.12));
+     float h=exp(-rho*9.5)*(.40+n*.8)*exp(-r*1.6)+exp(-rho*26.)*1.5+exp(-r*r*900.)*5.;h*=1.+(j-.45)*1.3*smoothstep(.5,.05,r);h*=smoothstep(1.,.55,r);
+     vec3 c=mix(vec3(.20,.50,.44),vec3(.95,.98,.92),clamp(exp(-rho*17.)*1.5,0.,1.));gl_FragColor=vec4(c*h*.30*k,1.);}` })); koma.scale.setScalar(170); K.g.add(koma); K.koma = koma; K.kopf = kam => { koma.quaternion.copy(kam.quaternion); koma.material.uniforms.d.value.copy(wegK.copy(weg).applyQuaternion(koma.quaternion.clone().invert())); koma.material.uniforms.k.value = .32 + .68 * T.MathUtils.smoothstep(kam.position.distanceTo(K.pos) / K.r, 5, 34); };
   for (const [l, b0, b1, f, kr, st] of [[620, 3, 34, [.30, .52, .95], 0, 26], [460, 4, 70, [.95, .82, .62], .55, 9]]) for (let k = 0; k < 3; k++) {
     const geo = new T.PlaneGeometry(1, 1, 1, 40), p = geo.attributes.position, seite = V(0, 1, 0).applyAxisAngle(weg, k * 1.047 + kr); for (let i = 0; i < p.count; i++) { const t = p.getY(i) + .5, s = p.getX(i) * 2 * (b0 + (b1 - b0) * t); const v = weg.clone().multiplyScalar(t * l).addScaledVector(biege, kr * t * t * l).addScaledVector(seite, s); p.setXYZ(i, v.x, v.y, v.z); }
     const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { zeit: K.zeit, f: { value: new T.Color(...f) } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -309,7 +328,7 @@ export function baueWelt(szene, tex, r) {
     schritt(dt, t, kam) {
       if (dach.visible) fein.schritt(dt, ORTE, kam); if (sys) andere[sys - 1].schritt(dt, t, kam);
       hi.position.copy(kam.position); hi.planeten(kam); for (const l of bahnen.children) l.material.opacity = .038 * T.MathUtils.smoothstep(kam.position.distanceTo(l.o.pos), 3000, 14000); for (const o of ORTE) { if (o.u) o.u.auge.value.copy(kam.position).sub(o.pos); if (o.mesh && o.id !== 'asteroiden') o.mesh.rotation.y += o.spin * dt; if (o.u) o.u.zeit.value = t; }
-      for (const S of ORTE) if (S.corona) { S.corona.quaternion.copy(kam.quaternion); S.u.fern.value = T.MathUtils.smoothstep(kam.position.distanceTo(S.pos), S.r * 2.4, S.r * 5.2); } K.zeit.value = t;
+      for (const S of ORTE) if (S.corona) { S.corona.quaternion.copy(kam.quaternion); S.u.fern.value = T.MathUtils.smoothstep(kam.position.distanceTo(S.pos), S.r * 2.4, S.r * 5.2); } K.zeit.value = t; K.kopf(kam);
       for (const m of monde) { const a = m.p + t * m.v; m.m.position.set(Math.cos(a) * m.d, m.y, Math.sin(a) * m.d); m.m.rotation.y = -a; }
       A.mesh.rotation.y += dt * .012; for (const b of A.brocken) { b.rotation.x += b.dreh.x * dt; b.rotation.y += b.dreh.y * dt; } for (const o of ORTE) if (o.eis) { o.eis.visible = kam.position.distanceTo(o.pos) < (o.id === 'saturn' ? 6500 : o.r * 2.6); o.eis.rotation.y += dt * .004; }
       const E = nach.erde; tmp.copy(E.halt).applyAxisAngle(V(0, 1, 0), -.30 + Math.sin(t * .02) * .04).multiplyScalar(48.2).addScaledVector(E.halt, E.r * E.hover - 54.6); tmp.y += 2.6; sta.position.copy(tmp); sta.rotation.set(.5, 1.1 + t * .01, .35);
