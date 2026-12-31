@@ -56,4 +56,6 @@ export const PAKETE = {
   pilot_taro: 'p_taro_k1 43629 p_taro_k2 49773 p_taro_k3 48813 p_taro_k4 48621 p_taro_k5 49773 p_taro_k6 37485 p_taro_k8 36333 p_taro_u1 63213 p_taro_u2 39597 p_taro_u3 46701 p_taro_u4 43629 p_taro_gut1 33261 p_taro_gut2 36717 p_taro_mut 44397 p_taro_gang 37869 p_taro_da 31341',
   pilot_zuri: 'p_zuri_k1 53037 p_zuri_k2 38061 p_zuri_k3 43053 p_zuri_k4 51885 p_zuri_k5 48237 p_zuri_k6 42093 p_zuri_k8 28845 p_zuri_u1 44013 p_zuri_u2 56493 p_zuri_u3 57453 p_zuri_u4 50157 p_zuri_gut1 36525 p_zuri_gut2 33645 p_zuri_mut 47277 p_zuri_gang 46701 p_zuri_da 34029',
   pilot_kobalt: 'p_kobalt_k1 49965 p_kobalt_k2 46701 p_kobalt_k3 45933 p_kobalt_k4 56109 p_kobalt_k5 58989 p_kobalt_k6 44973 p_kobalt_k8 36909 p_kobalt_u1 49389 p_kobalt_u2 59949 p_kobalt_u3 58413 p_kobalt_u4 50925 p_kobalt_gut1 35565 p_kobalt_gut2 37293 p_kobalt_mut 38637 p_kobalt_gang 47469 p_kobalt_da 43629',
+  reihe_50: 'hw_fels 43053 hw_warn_orun 43437 hw_warn_liora 41517 hw_treffer 31533 hw_neu 47853 hw_wrack 53997 hw_betrieb 39597',
+  reihe_51: 'ei_fund1 30957 ei_fund2 28845',
 };

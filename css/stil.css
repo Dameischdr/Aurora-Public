@@ -22,6 +22,7 @@ body:not(.fliegt) :is(#leiste,#sprung,#raetsel),body:not(.fliegt):not(.aufstieg)
 
 #titel{position:absolute;inset:0;padding:clamp(24px,6vmin,72px);display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;transition:opacity .8s;background:linear-gradient(97deg,rgba(6,12,20,.55),rgba(6,12,20,.30) 18%,transparent 40%)}
 #titel.weg{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+#titel.weg h1{pointer-events:none!important} /* die Titelschrift nimmt Tipper an (Geheimnis), aber nicht mehr, während sie ausblendet: sonst verdeckt sie kurz den Knopf „Direkt ins All“ */
 h1{margin:0;font:500 clamp(60px,14vmin,132px)/.9 Barlow,system-ui,sans-serif;letter-spacing:-.03em;margin-left:-.05em}
 #titel p{margin:.7em 0 0;font-size:clamp(19px,3vmin,27px);font-weight:400}
 #los{pointer-events:auto;margin-top:auto;padding:17px 46px;border-radius:99px;background:var(--weiss);color:#0a0e12;border:0;font-weight:600;font-size:clamp(21px,3vmin,27px)}#los:active{background:#c8d2da}

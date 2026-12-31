@@ -97,7 +97,9 @@ const GLSL = `vec3 eisernLicht(vec2 l, float t) { float a = floor(l.x + .0005), 
   if (a < 5.5) { float w = pow(max(0., sin(6.283 * (k * 6. - t * .3 + p))), 6.); return vec3(4.2, .74, .19) * (.32 + 1.1 * w); }
   if (a < 6.5) { float x = fract(t * .55 + p); return vec3(3.4, 3.4, 3.8) * (.03 + step(x, .035) + step(.1, x) * step(x, .135)); }
   if (a < 7.5) { float w = pow(max(0., sin(6.283 * (k * 2.5 + t * .45))), 3.); return vec3(4.2, .74, .19) * (.42 + 1.05 * w); }
-  return vec3(3.2, 1.7, .4); }`; // 0 Glut, 1 Fenster (einzelne flackern), 2 kaltes Schildlicht, 3 rotes Blinklicht, 4 Triebwerksglut, 5 Lauflicht, 6 weißer Doppelblitz, 7 Spulen (Ladung läuft zu Lauf 0), 8 Bernstein
+  if (a < 8.5) return vec3(3.2, 1.7, .4);
+  if (a < 9.5) return vec3(1.3, .8, .4) * (.16 + .84 * k);
+  float w = pow(max(0., sin(6.283 * (k * 5. - t * 1.15 + p))), 8.); return vec3(3.6, 2.6, 1.3) * (.1 + 1.25 * w); }`; // 0 Glut, 1 Fenster (einzelne flackern), 2 kaltes Schildlicht, 3 rotes Blinklicht, 4 Triebwerksglut, 5 Lauflicht, 6 weißer Doppelblitz, 7 Spulen (Ladung läuft zu Lauf 0), 8 Bernstein, 9 Hallenlicht (Lauf = Helligkeit), 10 Leitfeuer (schnelles Lauflicht der Hangars)
 function lichtstoff(vor) {
   const m = new T.MeshBasicMaterial({ color: 0xffffff, ...vor }); m.customProgramCacheKey = () => 'eisernlicht';
   m.onBeforeCompile = s => { s.uniforms.zeit = UHR; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = uv;');
@@ -133,7 +135,7 @@ function stoffe(env) {
   const st = (f, rauh, metall, o) => new T.MeshStandardMaterial({ envMap: env, envMapIntensity: 1.3, map: haut, color: farbe(...f), bumpMap: relief, bumpScale: 1.5, roughnessMap: relief, roughness: rauh, metalnessMap: relief, metalness: metall, ...o });
   LICHT = lichtstoff(vor(1)); takt = 0;
   return { graphit: st([40, 42, 48], .85, .6), nacht: st([21, 22, 26], 1, .5), rot: st([84, 13, 15], .85, .55, vor(.5)), messing: st([170, 122, 58], .6, .85, vor(.75)), stadt: st([24, 25, 29], .95, .5, { emissiveMap: lichter, emissive: new T.Color(1, 1, 1), emissiveIntensity: 3.2 }),
-    glas: new T.MeshStandardMaterial({ envMap: env, color: 0x06070a, roughness: .06, metalness: .9, envMapIntensity: 2.2 }), licht: LICHT, glut: { licht: 0 }, fenster: { licht: 1 }, kalt: { licht: 2 }, blink: { licht: 3 }, blitz: { licht: 6 }, bern: { licht: 8 } };
+    glas: new T.MeshStandardMaterial({ envMap: env, color: 0x06070a, roughness: .06, metalness: .9, envMapIntensity: 2.2 }), licht: LICHT, glut: { licht: 0 }, fenster: { licht: 1 }, kalt: { licht: 2 }, blink: { licht: 3 }, blitz: { licht: 6 }, bern: { licht: 8 }, halle: { licht: 9 } };
 }
 
 // ---------- Beläge: Panzerplatten, Kleinteile und Fensterreihen ----------
@@ -244,6 +246,26 @@ function hammer(S) { // Hammer: breiter, flacher Rochenleib mit zwei Hörnern, d
     b.add(G, Z(.07, .08, .03, 10), 0, .275, .5).add(G, loft([[-.08, [[.05, 0], [.05, .03], [.025, .05], [-.025, .05], [-.05, .03], [-.05, 0]]], [.08, [[.06, 0], [.06, .04], [.03, .065], [-.03, .065], [-.06, .04], [-.06, 0]]]], t, (x, y, z) => [x, y + .285, z + .5])).add(S.rot, B(.07, .006, .1), 0, .348, .51).add(S.glut, FLECK, 0, .312, .418, 0, Math.PI, 0, [.05, .01, 1]).add(S.blitz, new T.OctahedronGeometry(.018), 0, .335, 1.2).add(N, Z(.004, .004, .07, 4), 0, .3, 1.2);
     for (const z of [-.12, .38]) { b.add(S.licht, lauf(B(.8, .006, .008), x => x / .8 + .5, z), 0, -.293, z - .12); for (let i = -2; i <= 2; i++) b.add(S.bern, B(.02, .005, .02), i * .16, -.2745, z + .02); }
   }
+  return b.fertig();
+}
+
+// ---------- Fernmodelle: dieselben Umrisse aus wenigen Flächen. Für die Schwärme der Armada in der Ferne und für die abgestellten Maschinen in den Hangars ----------
+function reifjaegerFern(S) {
+  const b = baukasten(), t = 1.1, q6 = (w, h) => [[w, 0], [w * .5, h], [-w * .5, h], [-w, 0], [-w * .5, -h * .8], [w * .5, -h * .8]];
+  b.add(S.graphit, loft([[-1, q6(.01, .008)], [-.4, q6(.082, .07)], [.26, q6(.135, .118)], [.64, q6(.1, .1)]], t)).add(S.rot, loft([[.2, q6(.143, .127)], [.42, q6(.137, .124)]], t, null, 0));
+  b.add(S.graphit, drehteil([[.7, .13], [.722, .24], [.702, .55], [.686, .24]], 16, t * 1.8)).add(S.rot, drehteil([[.714, .27], [.728, .285], [.728, .385], [.714, .4]], 16, t, { zu: false }));
+  for (let i = 0; i < 3; i++) { const w = D + i * TAU / 3; b.add(S.graphit, B(.03, .58, .34), Math.cos(w) * .4, Math.sin(w) * .4, .33, 0, 0, w - D); }
+  for (const s of [-1, 1]) b.add(S.graphit, B(.026, .034, .62), s * .082, -.108, -.53);
+  b.add(S.nacht, Z(.125, .1, .2, 8), 0, 0, .7, D).add(S.licht, scheibe(.1, 8, .3), 0, 0, .802);
+  return b.fertig();
+}
+function hammerFern(S) {
+  const b = baukasten(), t = 1.6, G = S.graphit, q = (w, h, hb, c, cb) => { const xs = c + (w - c) * .45, xb = cb + (w - cb) * .4; return [[w, 0], [xs, h * .5], [c, h], [-c, h], [-xs, h * .5], [-w, 0], [-xb, -hb * .4], [-cb, -hb], [cb, -hb], [xb, -hb * .4]]; };
+  b.add(G, loft([[-1.38, q(.09, .05, .05, .04, .04)], [-.6, q(.5, .2, .22, .16, .2)], [-.1, q(1.02, .22, .27, .2, .3)], [.45, q(1.4, .2, .27, .22, .3)], [.75, q(1.34, .17, .22, .22, .28)], [1.2, q(.36, .12, .12, .18, .18)]], t));
+  for (const s of [-1, 1]) { b.add(G, loft([[-1.5, [[.012, -.012], [.012, .012], [-.012, .012], [-.012, -.012]]], [-1.28, [[.045, -.03], [.045, .04], [-.045, .04], [-.045, -.03]]], [-.15, [[.075, -.03], [.075, .05], [-.075, .05], [-.075, -.03]]]], t, (x, y, z) => [x + s * .58, y, z]));
+    b.add(S.rot, B(.17, .13, .26), s * .58, .005, -.74).add(S.nacht, Z(.16, .12, .44, 8), s * .24, 0, 1.24, D).add(S.licht, scheibe(.13, 8, s * .2 + .5), s * .24, 0, 1.462); }
+  const HQ = achteck(.6, .3, .15), tr = (w, y0, v, y1) => [[w, y0], [v, y1], [-v, y1], [-w, y0]];
+  b.add(G, reif(HQ, [[0, .98], [.02, 1.08], [0, 1.44], [-.03, 1.08]], t)).add(S.rot, reif(HQ, [[.016, 1.12], [.03, 1.14], [.03, 1.26], [.016, 1.28]], t, false)).add(G, loft([[-.4, tr(.07, .19, .03, .25)], [.2, tr(.1, .19, .05, .275)], [.86, tr(.07, .14, .04, .215)]], t));
   return b.fertig();
 }
 
@@ -412,15 +434,46 @@ function generator(S) { // Schildgenerator: achteckiger Panzersockel mit Kühlri
 // ---------- Kampfstation Sternfessel ----------
 // Der Ring besteht aus 24 Panzermodulen um einen dunklen Kern; zwischen den Modulen laufen Gräben. Er dreht sich als Ganzes, innen trägt er zwei runde Schienen für die Laufwerke der Speichen
 const WM = TAU / 48, TGM = Math.tan(WM), FUGE = 1.3, breit = u => (100 + u) * TGM - FUGE; // ein Modul deckt 15 Grad; halbe Breite im Abstand u von der Mittellinie
-function ringmodul(S, art, zahl) { // gebaut oben auf der y-Achse: x längs des Rings, y nach außen, z längs der Achse. art: 0 Hangar, 1 Batterie, 2 Stadt, 3 Dock
-  const s = baukasten(), R = saat(zahl), t = 40, G = S.graphit, N = S.nacht, ROT = S.rot, ME = S.messing, PI = Math.PI;
-  const KERN = [[12.4, -9], [12.4, 9], [9.6, 12.2], [-9.6, 12.2], [-13.6, 9], [-13.6, -9], [-9.6, -12.2], [9.6, -12.2]], SCHALE = [[16, -11], [16, -3.2], [12.8, -3.2], [12.8, 3.2], [16, 3.2], [16, 11], [12, 15], [-12, 15], [-16, 11], [-16, -11], [-12, -15], [12, -15]];
+const BUCHT = { r: 100, z: -15, tief: 18, breit: 9.4, hoch: 8 }; // Großhangar: Mündung in der vorderen Stirnseite des Rings (Mitte im Abstand r, halbe Breite und Höhe), die Bucht reicht tief in den Ring
+function ringmodul(S, art, zahl, fern) { // gebaut oben auf der y-Achse: x längs des Rings, y nach außen, z längs der Achse. art: 1 Batterie, 2 Stadt, 3 Dock, 4 Startbucht, 5 Landebucht. 4 und 5 liegen nebeneinander und bilden einen Großhangar
+  const s = baukasten(), R = saat(zahl), t = 40, G = S.graphit, N = S.nacht, ROT = S.rot, ME = S.messing, PI = Math.PI, bucht = art > 3, XB = BUCHT.breit, HB = BUCHT.hoch, TB = BUCHT.z + BUCHT.tief;
+  const KERN0 = [[12.4, -9], [12.4, 9], [9.6, 12.2], [-9.6, 12.2], [-13.6, 9], [-13.6, -9], [-9.6, -12.2], [9.6, -12.2]], SCHALE0 = [[16, -11], [16, -3.2], [12.8, -3.2], [12.8, 3.2], [16, 3.2], [16, 11], [12, 15], [-12, 15], [-16, 11], [-16, -11], [-12, -15], [12, -15]];
+  // Bei den Buchten ist vorn ein Stück aus Kern und Schale geschnitten: Das ist der Hangar
+  const KERN = bucht ? [...KERN0.slice(0, 7), [-HB - .6, -12.2], [-HB - .6, TB + .6], [HB + .6, TB + .6], [HB + .6, -12.2], KERN0[7]] : KERN0, SCHALE = bucht ? [...SCHALE0.slice(0, 11), [-HB, -15], [-HB, TB], [HB, TB], [HB, -15], SCHALE0[11]] : SCHALE0;
   s.add(N, loft([[-1, KERN], [1, KERN]], t, (u, z, k) => [k * (100 + u) * TGM, 100 + u, z], 0)).add(G, loft([[-1, SCHALE], [1, SCHALE]], t, (u, z, k) => [k * breit(u), 100 + u, z]));
   const lb = (x, y, z, rx, rz, a, c, o) => setze(s, belag(S, R, a, c, { tt: 40, gross: 9, klein: 3.4, dick: .4, hoch: 1.8, fuge: .08, lose: .12, ...o }), x, y, z, rx, 0, rz), auf = (teil, x, y, d, ry = 0) => setze(s, teil, x, y, d * 15, d * D, ry, 0);
-  for (const d of [-1, 1]) { // Stirnseiten: Panzerplatten in drei Bändern, darauf je nach Art Hangars, Hochhäuser, Geschütze, Docks
-    for (const [y0, y1] of [[88.5, 95.7], [96.1, 103.7], [104.1, 111.5]]) lb(0, (y0 + y1) / 2, d * 15, d * D, 0, 2 * breit(y0 - 100) - .7, y1 - y0);
+  // Großhangar: Die Bucht ist vorn offen. Der Boden liegt außen (dorthin drückt die Drehung des Rings), hinten führt ein Tor tiefer in den Ring. Aus der Startbucht laufen die Leitfeuer hinaus, in die Landebucht hinein
+  const grossbucht = () => {
+    const aus = art === 4, zm = (TB - 15) / 2, l = TB + 15, yb = 100 + HB, yd = 100 - HB, raus = z => aus ? .5 - z : .5 + z, okt = r => new T.OctahedronGeometry(r);
+    for (const e of [-1, 1]) s.add(G, loft([[-15, [[XB, yd], [breit(-HB), yd], [breit(HB), yb], [XB, yb]]], [TB, [[XB, yd], [breit(-HB), yd], [breit(HB), yb], [XB, yb]]]], t, (x, y, z) => [e * x, y, z])); // Seitenwände zum Graben hin
+    lb(0, yb, zm, 0, PI, 2 * XB - .3, l - .4, { hoch: .5, lose: .04, gross: 5, dick: .16 }); lb(0, yd, zm, 0, 0, 2 * XB - .3, l - .4, { lose: .34, gross: 4.4, klein: 1.6, hoch: 1.2 }); // Boden: flache Platten. Decke: offene Technik
+    for (const x of [-6, -2, 2, 6]) s.add(N, B(.9, .5, l - 1.6), x, yd + .3, zm).add(S.fenster, B(.5, .14, l - 2), x, yd + .6, zm); // Lichtbänder unter der Decke
+    // Rückwand: Tor mit zwei halb offenen Flügeln, dahinter das helle Innere; darüber der Leitstand, links und rechts Lichtsäulen
+    const TA = [[6.4, 104.7], [-6.4, 104.7], [-6.4, 95.9], [6.4, 95.9]];
+    s.add(N, B(12.6, 8.6, .3), 0, 100.3, TB - .16).add(ME, rahmen(TA, versatz(TA, -.55), .8, t), 0, 0, TB - .4).add(S.licht, leuchte(B(5.6, 8, .06), 9, 0, (x, y) => .62 - Math.abs(y) * .11), 0, 100.3, TB - .34);
+    for (const y of [97.6, 99.4, 101.2, 103]) s.add(N, B(5.8, .2, .16), 0, y, TB - .42); s.add(N, B(.26, 8.2, .2), 0, 100.3, TB - .44); // Gitter im Tor
+    for (const e of [-1, 1]) { s.add(G, BU(3, 8.2, .36, t), e * 4.55, 100.3, TB - .5).add(ROT, B(2.2, 1.1, .1), e * 4.55, 102.6, TB - .72).add(S.bern, B(.12, 7.8, .1), e * 2.96, 100.3, TB - .7).add(S.licht, leuchte(B(.34, 10.4, .08), 9, 0, () => 1), e * 7.9, 100.6, TB - .06).add(N, B(.8, 11, .1), e * 7.9, 100.6, TB - .02); }
+    s.add(S.stadt, versetzt(BU(15.4, 1.9, .5, t), .28, .53), 0, yd + 2, TB - .25).add(G, BU(16.4, .3, 1, t), 0, yd + 3.1, TB - .5).add(S.bern, B(12.4, .08, .08), 0, 105, TB - .5);
+    for (const e of [-1, 1]) { // Seitenwände: Spanten, Laufsteg mit Fensterband, Lichtwand über dem Boden
+      for (let z = -13; z < TB - 1; z += 3.75) s.add(G, BU(.5, 2 * HB - .3, .7, t), e * (XB - .2), 100, z);
+      s.add(S.stadt, versetzt(BU(.3, 2.2, l - 2.4, t), R(), R()), e * (XB - .14), yd + 2.4, zm).add(G, BU(1, .25, l - 1.4, t), e * (XB - .5), yd + 3.7, zm).add(S.bern, B(.08, .1, l - 1.6), e * (XB - 1), yd + 3.74, zm);
+      for (let z = -13.9; z < TB - 1; z += 1.25) s.add(S.fenster, B(.1, .34, .42), e * (XB - .1), yb - 2.3, z); s.add(S.bern, B(.08, .1, l - 1.2), e * (XB - .08), yb - .7, zm); // Flutlichter über dem Boden
+      // Rollbahn: Randfeuer, daneben abgestellte Maschinen auf ihren Plätzen
+      for (let z = -14.2; z < TB - .5; z += 1.5) s.add(S.fenster, B(.22, .1, .34), e * 2.7, yb - .22, z);
+      for (let i = 0; i < 3; i++) { const z = -11.8 + i * 4.6, x = e * 6.1, bomber = i === 2 && e > 0; if (fern) setze(s, bomber ? fern.hammer : fern.reifjaeger, x, yb - (bomber ? .37 : .49), z, 0, 0, PI, .385); s.add(S.bern, B(2.4, .06, .1), x, yb - .2, z + 1.3).add(S.bern, B(.1, .06, 1.6), x - e * 1.6, yb - .2, z + .5); }
+      // Rahmenlichter und Leitsteg: ein Ausleger vor der Mündung, darauf läuft das Leitfeuer
+      s.add(S.blink, okt(.34), e * (XB + .8), yd - .7, -16.1).add(S.blink, okt(.34), e * (XB + .8), yb + .7, -16.1);
+      s.add(G, BU(.8, .8, 16, t), e * (XB - .6), yb - .1, -23).add(ME, B(.95, .95, .4), e * (XB - .6), yb - .1, -31).add(S.licht, lauf(B(.28, .28, 15.4), (x, y, z) => raus(z / 15.4), (e + 1) * .25, 10), e * (XB - .6), yb - .64, -23).add(aus ? S.blitz : S.blink, okt(.32), e * (XB - .6), yb - .1, -31.6);
+    }
+    s.add(S.licht, lauf(B(.45, .1, l - .6), (x, y, z) => raus(z / (l - .6)), 0, 10), 0, yb - .23, zm).add(aus ? S.bern : S.glut, B(11, .1, .3), 0, yb - .22, TB - 1.3); // Leitfeuer in der Mitte der Rollbahn, vor dem Tor die Haltelinie
+    // Rahmen der Mündung: rotes Panzerband, innen Messing
+    const bo = y => breit(y - 100) - .12, A = [[bo(109.4), 109.4], [-bo(109.4), 109.4], [-bo(90.6), 90.6], [bo(90.6), 90.6]], I = [[XB, yb], [-XB, yb], [-XB, yd], [XB, yd]];
+    s.add(ROT, rahmen(A, I, 1.1, t), 0, 0, -15.35).add(ME, rahmen(versatz(I, .32), I, .3, t), 0, 0, -15.95).add(S.blitz, okt(.3), 0, yd - .9, -16.1);
+  };
+  for (const d of [-1, 1]) { // Stirnseiten: Panzerplatten in drei Bändern, darauf je nach Art Buchten, Hochhäuser, Geschütze, Docks
     const vorn = d < 0, ry = vorn ? PI : 0;
-    if (art === 0) { if (vorn) { auf(hangar(S, R, 16, 4.6, 2.6), 0, 100, d); auf(stadtfeld(S, R, 17, 4.4, { zahl: 5, hoch: 3.6 }), 0, 92.4, d); auf(stadtfeld(S, R, 20, 4.4, { zahl: 6, hoch: 4.4 }), 0, 107.8, d); } else { auf(hangar(S, R, 9, 3.6, 2.2), -5, 94, d); auf(hangar(S, R, 9, 3.6, 2.2), 5.6, 106.4, d); auf(stadtfeld(S, R, 9, 5, { zahl: 4, hoch: 4 }), 5.5, 93.5, d); auf(batterie(S, 1.5), -6, 106, d, ry); } }
+    for (const [y0, y1] of bucht && vorn ? [[88.5, 90.5], [109.5, 111.5]] : [[88.5, 95.7], [96.1, 103.7], [104.1, 111.5]]) lb(0, (y0 + y1) / 2, d * 15, d * D, 0, 2 * breit(y0 - 100) - .7, y1 - y0);
+    if (bucht && vorn) grossbucht(); else if (bucht) { auf(hangar(S, R, 9, 3.6, 2.2), -5, 94, d); auf(hangar(S, R, 9, 3.6, 2.2), 5.6, 106.4, d); auf(stadtfeld(S, R, 9, 5, { zahl: 4, hoch: 4 }), 5.5, 93.5, d); auf(batterie(S, 1.5), -6, 106, d, ry); }
     else if (art === 1) { for (const x of [-7, 0, 7]) auf(batterie(S, 1.7, .5), x, 107.6, d, ry); for (const x of [-5.4, 5.4]) auf(batterie(S, 1.3, .3), x, 92.6, d, ry);
       s.add(G, BU(17, 2.6, 1.6, t), 0, 100, d * 15.8, D).add(ROT, flicken([[-8.3, 98.8, d * 16.6], [8.3, 98.8, d * 16.6], [8.3, 101.2, d * 16.6], [-8.3, 101.2, d * 16.6]], [0, 0, d], .3, R, .12, 40)); for (let x = -7; x <= 7; x += 2) s.add(N, Z(.16, .2, 1.6, 6), x, 100, d * 17.4, D).add(S.glut, FLECK, x, 101.6, d * 16.62, 0, vorn ? PI : 0, 0, [.7, .12, 1]); auf(stadtfeld(S, R, 8, 3, { zahl: 3, hoch: 2.6 }), vorn ? 6 : -6, 96, d); }
     else if (art === 2) { auf(stadtfeld(S, R, 19, 7, { zahl: 9, hoch: 5.5 }), 0, 92.6, d); auf(stadtfeld(S, R, 22, 7, { zahl: 11, hoch: 6.2 }), 0, 100.2, d); auf(stadtfeld(S, R, 24, 6.4, { zahl: 10, hoch: 4.6 }), 0, 107.8, d); }
@@ -429,7 +482,7 @@ function ringmodul(S, art, zahl) { // gebaut oben auf der y-Achse: x längs des 
       for (const x of [-4.6, 3.4]) s.add(G, BU(1, 4.4, 3.4, t), x, 101, d * 16.7).add(ME, B(1.2, 4.6, .3), x, 101, d * 18.5); for (const x of [-9.4, 9.6]) { s.add(N, Z(.2, .3, 5.4, 6), x, 104.2, d * 17.7, D).add(N, B(3.4, .2, .2), x * .86, 104.2, d * 20.2).add(S.blitz, K(.14, 6), x, 104.2, d * 20.5); } }
     for (const [u0, u1, z0, z1] of [[12.25, 15.75, 14.75, 11.25], [-12.25, -15.75, 14.75, 11.25]]) for (const q of streifen([[-breit(u0) + .5, 100 + u0, d * z0], [-breit(u1) + .5, 100 + u1, d * z1], [breit(u1) - .5, 100 + u1, d * z1], [breit(u0) - .5, 100 + u0, d * z0]], 3)) s.add(R() < .7 ? S.stadt : G, flicken(q, [0, u0, d * 12], .32, R, .12, 40, .1)); // Schrägen: Fensterfelder
     // Graben zum Nachbarn: Lauflicht auf dem Kern, Rohrbrücken
-    s.add(S.licht, lauf(B(.22, 1, .08), (x, y) => y + .5), ...lage([91 * TGM, 91, d * 12.26], [109 * TGM, 109, d * 12.26])); for (const y of [93, 101, 108.5]) s.add(N, Z(.3, .3, 3, 6), y * TGM, y, d * 13.1, 0, 0, D).add(G, BU(1, 1.2, 1, t), y * TGM, y, d * 12.6);
+    if (!(bucht && vorn)) s.add(S.licht, lauf(B(.22, 1, .08), (x, y) => y + .5), ...lage([91 * TGM, 91, d * 12.26], [109 * TGM, 109, d * 12.26])); for (const y of [93, 101, 108.5]) s.add(N, Z(.3, .3, 3, 6), y * TGM, y, d * 13.1, 0, 0, D).add(G, BU(1, 1.2, 1, t), y * TGM, y, d * 12.6);
     // Außenrand: zwei Panzerstreifen neben dem Graben
     lb(0, 116, d * 7.1, 0, 0, 2 * breit(16) - .8, 7.4);
     if (art === 1) for (const x of [-7, 7]) setze(s, batterie(S, 2, .6), x, 116, d * 7.1, 0, vorn ? 0 : PI, 0); else setze(s, stadtfeld(S, R, 24, 5, { zahl: art === 2 ? 8 : 5, hoch: 2.8, lang: 1.5, dicke: 2 }), 0, 116, d * 7.1);
@@ -441,8 +494,9 @@ function ringmodul(S, art, zahl) { // gebaut oben auf der y-Achse: x längs des 
   lb(0, 84, 0, 0, PI, 2 * breit(-16) - .6, 6.6, { hoch: .8, dick: .3, gross: 4.5 }); s.add(S.glut, B(2 * breit(-16) - .4, .06, .14), 0, 83.6, 0);
   return s.fertig();
 }
-function ring(S) { // 24 Module in sechs Spielarten, dazu die beiden Schienen
-  const arten = [[0, 11], [1, 12], [2, 13], [3, 14], [1, 15], [2, 16]].map(([a, z]) => ringmodul(S, a, z)), b = baukasten(), t = 40;
+const FOLGE = [1, 4, 5, 1, 2, 3]; // Folge der Module rundum, viermal: Batterie, Startbucht, Landebucht, Batterie, Stadt, Dock
+function ring(S, fern) { // 24 Module in sechs Spielarten, dazu die beiden Schienen
+  const arten = FOLGE.map((a, i) => ringmodul(S, a, [12, 11, 17, 15, 13, 14][i], fern)), b = baukasten(), t = 40;
   for (const z0 of [-7, 7]) { b.add(S.graphit, glatt(drehteil([[86.6, z0 - .8], [86.6, z0 + .8], [81.2, z0 + .8], [81.2, z0 + 3.2], [80.4, z0 + 3.2], [80.4, z0 - 3.2], [81.2, z0 - 3.2], [81.2, z0 - .8]], 144, t), 20)); for (const e of [-1, 1]) b.add(S.messing, drehteil([[81.24, z0 + e * 3.22 - .04], [81.24, z0 + e * 3.22 + .04], [80.36, z0 + e * 3.22 + .04], [80.36, z0 + e * 3.22 - .04]], 144, t)); b.add(S.licht, lauf(drehteil([[80.38, z0 + .3], [80.38, z0 - .3]], 144, t, { zu: false }), (x, y) => (Math.atan2(y, x) / TAU + 1) % 1 * 4 % 1)); }
   return rundum([...Array.from({ length: 24 }, (_, k) => [arten[k % 6], k * TAU / 24]), [b.fertig(), 0]]);
 }
@@ -499,10 +553,12 @@ function kaefig(S) { // Sternkäfig: neun Panzerblätter um die leere Mitte, Gü
   for (let i = 0; i < 12; i++) { const w = (i + .5) * TAU / 12, c = Math.cos(w), s = Math.sin(w); b.add(G, BU(.6, 4.8, 12.4, t), c * 14.6, s * 14.6, 29.4, 0, 0, w - D).add(ROT, B(.74, .6, 12.6), c * 16.8, s * 16.8, 29.4, 0, 0, w - D); if (i % 3 === 0) b.add(N, Z(.12, .2, 9, 5), c * 8.6, s * 8.6, 48.4, D).add(S.blink, new T.OctahedronGeometry(.26), c * 8.6, s * 8.6, 53); }
   return b.fertig();
 }
-function sternfessel(S, orte, M) { // Der Ring dreht sich, die drei Speichen stehen still und greifen mit Laufwerken unter seine Schienen. Der Käfig hängt allein an den Kupplungen
+function sternfessel(S, orte, M, fern) { // Der Ring dreht sich, die drei Speichen stehen still und greifen mit Laufwerken unter seine Schienen. Der Käfig hängt allein an den Kupplungen
   const SP = [D, D + TAU / 3, D + 2 * TAU / 3], sp = speiche(S);
-  M.sternfessel_dreh = [{ teile: ring(S), p: [0, 0, 0], a: [0, 0, 1], w: .012 }]; M.sternfessel_kaefig = kaefig(S);
-  orte.sternfessel = { kupplungen: SP.map(w => [Math.cos(w) * 31, Math.sin(w) * 31, 0, 0, 0, w - D]), strahl: [0, 0, -1], muendung: [0, 0, -100], kaefig: 27, kaefigAussen: 32.2, ring: { R: 100, hb: 19, hd: 21 }, speichen: { winkel: [90, 210, 330], r0: 36, r1: 82, r: 11 } };
+  M.sternfessel_dreh = [{ teile: ring(S, fern), p: [0, 0, 0], a: [0, 0, 1], w: .012 }]; M.sternfessel_kaefig = kaefig(S);
+  orte.sternfessel = { kupplungen: SP.map(w => [Math.cos(w) * 31, Math.sin(w) * 31, 0, 0, 0, w - D]), strahl: [0, 0, -1], muendung: [0, 0, -100], kaefig: 27, kaefigAussen: 32.2, ring: { R: 100, hb: 19, hd: 21 }, speichen: { winkel: [90, 210, 330], r0: 36, r1: 82, r: 11 },
+    buchten: { ...BUCHT, start: [], lande: [] } }; // Großhangars: Winkel der Mündungen im Rahmen des drehenden Rings (Bogenmaß); die Bucht führt längs +z in den Ring
+  for (let k = 0; k < 24; k++) { const a = FOLGE[k % 6]; if (a > 3) orte.sternfessel.buchten[a === 4 ? 'start' : 'lande'].push(D + k * TAU / 24); }
   return rundum(SP.map(w => [sp, w - D]));
 }
 function kupplung(S) { // Kupplung: schwere Klammer zwischen Speiche (+y) und Käfig (-y), in der Mitte der glühende Kern
@@ -612,7 +668,7 @@ function amboss(S, orte, M) { // Amboss: Kommandoschiff mit dem Querschnitt eine
 // M: Typ -> [[Geometrie, Werkstoff], ...]. 'sternfessel_dreh' und 'amboss_dreh' sind drehende Teile ({ teile, p, a, w }), 'sternfessel_kaefig' ist der Käfig samt Bündelungsanlage und Reaktor als eigenes Modell.
 // orte: Anbaupunkte und Trefferkörper im Maß der Modelle (brecher, amboss, sternfessel)
 export function baueEisern(env) {
-  const S = stoffe(env), M = {}, orte = {};
-  M.reifjaeger = reifjaeger(S); M.hammer = hammer(S); M.brecher = brecher(S, orte); M.eisern_turm = turm(S); M.eisern_generator = generator(S); M.sternfessel = sternfessel(S, orte, M); M.kupplung = kupplung(S); M.amboss = amboss(S, orte, M);
+  const S = stoffe(env), M = {}, orte = {}, fern = orte.eisernFern = { reifjaeger: reifjaegerFern(S), hammer: hammerFern(S) }; // Fernmodelle stehen nicht in M: Sie sind keine eigene Schiffsart
+  M.reifjaeger = reifjaeger(S); M.hammer = hammer(S); M.brecher = brecher(S, orte); M.eisern_turm = turm(S); M.eisern_generator = generator(S); M.sternfessel = sternfessel(S, orte, M, fern); M.kupplung = kupplung(S); M.amboss = amboss(S, orte, M);
   return { M, orte };
 }

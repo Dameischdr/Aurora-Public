@@ -268,6 +268,10 @@ Object.assign(TEXTE, {
   sturz_1: 'Es gibt kein Zurück mehr. Halt dich fest!', sturz_2: 'Niemand weiß, was im Inneren eines Schwarzen Lochs ist. In unserer Geschichte führt es durch einen Tunnel an einen anderen Ort.', sturz_3: 'Wir sind wieder draußen. Aber wo sind wir gelandet?',
   x_sena_gruss: 'Hier ist Kommandantin Sena vom Freibund. Ein Schiff von der Erde? Willkommen auf Liora.',
   x_varn_warn: 'Hier spricht Admiral Varn. Sie nähern sich der Sternfessel. Drehen Sie sofort ab.',
+  hw_fels: 'Die Sternfessel übt. Sie zerschießt Felsbrocken mit ihrem Strahl. Bleib dem Strahl lieber fern.', hw_warn_orun: 'Achtung! Die Sternfessel dreht sich. Sie richtet ihre Hauptwaffe auf den Ringplaneten Orun.', hw_warn_liora: 'Achtung! Die Sternfessel dreht sich. Sie richtet ihre Hauptwaffe auf Liora.',
+  hw_treffer: 'Der Planet ist zerbrochen. Übrig sind nur glühende Trümmer.', hw_neu: 'Keine Sorge: Wenn wir das Triga-System verlassen und später wiederkommen, ist der Planet wieder heil.', hw_wrack: 'Hier war einmal ein Planet. Die Sternfessel hat ihn mit ihrem Strahl zerbrochen. Jetzt treiben hier nur noch glühende Trümmer.',
+  hw_betrieb: 'Das Imperium hat einen neuen Stern eingefangen. Die Sternfessel ist wieder in Betrieb.',
+  ei_fund1: 'Oh, sieh mal dein Schiff an! Da ist etwas Neues dran.', ei_fund2: 'Ein Geheimnis! Schau, was dein Schiff jetzt hat.',
   // Sonderkapitel: Die drei Sonnen
   m21_1: 'Zwei Transporter der Rebellen werden verfolgt. Halte die Jäger des Imperiums von ihnen fern.', x_sena_1: 'Fremdes Schiff, hier ist Kommandantin Sena. Wir haben nur Essen und Medizin an Bord. Bitte hilf uns!',
   m21_2: 'Das sind Reifjäger. Sie sind schnell und greifen immer zu zweit an.', x_varn_1: 'Hier spricht Admiral Varn. Das Triga-System gehört dem Eisernen Imperium. Halte dich da raus, Fremder.',
