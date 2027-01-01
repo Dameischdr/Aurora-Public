@@ -44,13 +44,13 @@ const STATION = [V(0, 0, 0), V(360, 360, 360)], KARN = [V(0, 0, 700), V(375, 375
 const NAH = 170, RAUS = 150, REIHE = 34, KEGEL = Math.tan(13 * Math.PI / 180); // ab hier das genaue Modell; Ende der Startschiene; Abstand in der Warteschlange vor der Landebucht; Kegel, den die Hauptwaffe frei haben will
 
 const GLUT_V = `attribute vec3 ort, schweif; attribute vec2 gh; varying vec3 q; varying float h;
-void main() { vec4 mv = modelViewMatrix * vec4(ort, 1.); float d = length(mv.xyz), s = max(gh.x, d * .003); h = gh.y * min(1., .3 + gh.x / s);
+void main() { vec4 mv = modelViewMatrix * vec4(ort, 1.); float d = length(mv.xyz), s = max(gh.x, d * .0013); h = gh.y * min(1., gh.x / s); // aus der Ferne nur ein kleiner, schwacher Punkt: nichts blendet
   if (position.z < .5) mv.xy += position.xy * s * 2.4;
   else { vec3 e = (modelViewMatrix * vec4(ort + schweif, 1.)).xyz - mv.xyz; vec3 seit = cross(e, mv.xyz); mv.xyz += e * (position.x * .5 + .5) + seit / max(length(seit), 1e-6) * position.y * s * .6; }
   q = position; gl_Position = projectionMatrix * mv; }`;
 const GLUT_F = `varying vec3 q; varying float h;
-void main() { float k; if (q.z < .5) { float r = length(q.xy); k = pow(max(0., 1. - r), 3.) * 1.5 + pow(max(0., 1. - r * 2.8), 2.) * 2.2; } else { k = pow(1. - (q.x * .5 + .5), 1.7) * pow(max(0., 1. - abs(q.y)), 2.) * .8; }
-  gl_FragColor = vec4(mix(vec3(3.3, .78, .2), vec3(4.4, 3., 1.8), clamp(k - 1., 0., 1.)) * k * h, 1.); }`;
+void main() { float k; if (q.z < .5) { float r = length(q.xy); k = pow(max(0., 1. - r), 3.) * .8 + pow(max(0., 1. - r * 2.8), 2.) * 1.1; } else { k = pow(1. - (q.x * .5 + .5), 1.7) * pow(max(0., 1. - abs(q.y)), 2.) * .5; }
+  gl_FragColor = vec4(mix(vec3(1.9, .5, .14), vec3(2.4, 1.6, .95), clamp(k - .8, 0., 1.)) * k * h, 1.); }`;
 
 export function baueArmada(W, bau, orte, hat = () => true) {
   const N = W.nach, fessel = N.fessel, SK = W.triga.SK, BU = orte.sternfessel?.buchten, FERN = orte.eisernFern;
