@@ -175,6 +175,8 @@ kbd,[data-taste]:not(#leiste *)::after,#leiste [data-taste]::before{box-sizing:b
 #konsole [data-taste]::after{left:6px;top:6px}
 #los[data-taste]::after{left:22px}
 #leiste [data-taste]::before{left:1px;top:1px;min-width:18px;height:19px;padding:0 3px;line-height:15px;border-color:#ffffff66}
+/* In der App aus dem App Store erst, wenn wirklich eine Tastatur benutzt wird */
+html.eigen:not(.tastatur) kbd,html.eigen:not(.tastatur) [data-taste]:not(#leiste *)::after,html.eigen:not(.tastatur) #leiste [data-taste]::before{display:none}
 #reiter [data-taste]::after{left:50%;top:auto;bottom:-7px;transform:translateX(-50%)}#reiter #lzu::after{bottom:-7px}
 kbd{display:grid;place-items:center}kbd svg{width:12px;height:12px}
 #stick kbd svg{position:static;width:12px;height:12px;color:inherit;transform:none}#stick .to{left:50%;top:-11px;margin-left:-11px}#stick .tu{left:50%;bottom:-11px;margin-left:-11px}#stick .tl{left:-11px;top:50%;margin-top:-10px}#stick .tr{right:-11px;top:50%;margin-top:-10px}

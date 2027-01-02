@@ -22,3 +22,4 @@ export function baueTasten(leiste) { // leiste: Ort → Knopf
     fenster(e) { const i = zahl(e), b = $('logbuch').open ? reiter[i] : $('bericht').open ? $('bknoepfe').children[i] : null; if (!b || e.repeat) return; e.preventDefault(); b.click(); }
   };
 }
+addEventListener('keydown', () => document.documentElement.classList.add('tastatur'), { once: true, capture: true }); // in der App erscheinen die Tastensymbole erst mit einer Tastatur
